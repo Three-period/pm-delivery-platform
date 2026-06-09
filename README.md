@@ -102,7 +102,8 @@ pm-delivery-platform/
 │       └── adapters/        model（Ark）/ git-pr（GitHub）适配器
 ├── frontend/                React + Vite 三栏工作台
 │   └── src/components/       StageStepper / 交付卡 / Gate / Evidence / 采访 / 联动面板
-└── data/                    本地 JSON 持久化（cards / runs / mocks / skill-registry）
+├── data/                    本地 JSON 持久化（cards / runs / mocks / skill-registry）
+└── docs/architecture.md     系统架构图（Mermaid）
 ```
 
 ---
@@ -116,6 +117,15 @@ pm-delivery-platform/
 - **右栏**：Gate 判定 / 上下文包 / 动态测试结果 / Evidence 证据时间线 / 目标仓库联动（真实 diff + PR 入口）。
 
 可扩展的 Skill：`skills/` 下的 `*.skill.js` 被 Skill Runner 自动扫描注册，新增 Skill 无需改主干——这正是「不改主干即扩展能力」的体现。
+
+---
+
+## 架构
+
+完整系统架构与主链路时序见 **[`docs/architecture.md`](docs/architecture.md)**，含两张 Mermaid 图（GitHub 原生渲染）：
+
+- **系统总览图**：前端 / 后端 API / 编排层（Orchestrator + Gate）/ Agent 层（真豆包 + Mock 回退）/ Skill 注册表 / 适配器层（Ark 模型 + GitHub）/ 本地 JSON 持久化 / sandbox-repo（Conduit fork）的调用关系。
+- **主链路时序图**：8 阶段从模糊需求到开 PR 的流转，标清各阶段真实/Mock 性质与门控拦截点。
 
 ---
 
@@ -155,6 +165,24 @@ cd frontend && node scripts/run-smoke.mjs
 
 本主仓不内嵌 sandbox-repo 源码（Conduit 作为独立 fork 子仓存在，避免 git 仓库嵌套）。本地复现时按 `backend/.env` 的 `GITHUB_*` 指向你自己的 Conduit fork，并将其 clone 到 `pm-delivery-platform/sandbox-repo/`（该目录已被 `.gitignore`）。
 
+## 模型声明
+
+按官方要求显式声明本作品使用的模型清单与用途：
+
+| 项 | 说明 |
+| --- | --- |
+| 主模型 | 火山方舟 Ark · 豆包 `doubao-seed-2.0-code` |
+| 接入方式 | Ark Chat Completions API，自建按量付费接入点 |
+| 使用阶段 | 需求澄清（反模式识别 / 多轮采访）、PRD 生成、技术方案生成、Spec 拆解、字段抽取 |
+| 第三方模型 | 无 —— 未调用 OpenAI / Anthropic / 其他开源模型 |
+| 未配置时 | 全部阶段自动回退内置 Mock Agent，链路与门控照常运行 |
+
+> 官方下发的 `doubao-seed-2.0 lite` 接入点在开发期已失效（调用返回 401），故改用自建的 `doubao-seed-2.0-code` 按量付费接入点——同属火山方舟豆包，非第三方模型。接入点 ID 与 API key 仅置于 `backend/.env`（已 `.gitignore`，不入库、不外泄），占位模板见 `backend/.env.example`。
+
 ## 说明
 
-本项目为 AI 全栈方向的参赛作品，聚焦**产品架构与需求交付方法论**，而非通用代码生成。所用模型为火山方舟豆包系列，模型清单与接入点详见 `backend/.env.example`。
+本项目为 AI 全栈方向的参赛作品，聚焦**产品架构与需求交付方法论**，而非通用代码生成。
+
+## 许可证
+
+本项目以 [MIT License](LICENSE) 开源。sandbox-repo（Conduit fork）沿用其上游 [TonyMckes/conduit-realworld-example-app](https://github.com/TonyMckes/conduit-realworld-example-app) 的原始许可证，不受本许可证影响。
