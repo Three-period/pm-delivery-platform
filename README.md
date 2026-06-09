@@ -92,18 +92,98 @@ ARK_MODEL=你的_endpoint_id
 
 ```
 pm-delivery-platform/
-├── backend/                 Express 服务
+├── package.json                          pnpm workspace 根
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+├── LICENSE                               MIT
+├── README.md
+├── .gitignore                            忽略 .env / sandbox-repo / node_modules / dist
+│
+├── backend/                              Express 服务（:4000，ESM）
+│   ├── package.json
+│   ├── .env.example                      密钥占位模板（真实 .env 不入库）
 │   └── src/
-│       ├── routes/          cards / runs / gates / evidence / skills API
-│       ├── services/        orchestrator（状态机）+ gate（门控引擎）
-│       ├── agents/          clarify / stage-agents（真模型）+ mock-agents（回退）
-│       ├── skills/          可动态扫描注册的工程 Skill（加字段/表单/展示/测试场景）
-│       ├── conduit/         对目标仓库的真实变更器（field / frontend-display / lint / test）
-│       └── adapters/        model（Ark）/ git-pr（GitHub）适配器
-├── frontend/                React + Vite 三栏工作台
-│   └── src/components/       StageStepper / 交付卡 / Gate / Evidence / 采访 / 联动面板
-├── data/                    本地 JSON 持久化（cards / runs / mocks / skill-registry）
-└── docs/architecture.md     系统架构图（Mermaid）
+│       ├── server.js                     入口：挂载路由 + /api/health
+│       ├── routes/                       HTTP 路由
+│       │   ├── runs.routes.js
+│       │   ├── cards.routes.js           run / run-stage / process-stage / advance / clarify-answers / return
+│       │   ├── gates.routes.js
+│       │   ├── evidence.routes.js
+│       │   └── skills.routes.js
+│       ├── services/                     业务编排
+│       │   ├── orchestrator.service.js   8 阶段状态机（produceStage / advance / runAll）
+│       │   ├── gate.service.js           门控引擎（pass / warning / fail / blocked）
+│       │   ├── skill-runner.service.js   动态扫描 skills/ 自动注册
+│       │   ├── card.service.js
+│       │   ├── run.service.js
+│       │   └── evidence.service.js
+│       ├── agents/                       阶段 Agent
+│       │   ├── clarify.agent.js          澄清 + 反模式 + 多轮采访（真豆包）
+│       │   ├── stage-agents.js           PRD / 技术方案 / Spec / 字段抽取（真豆包）
+│       │   └── mock-agents.js            模型不可用时回退
+│       ├── skills/                       可注册工程 Skill（*.skill.js）
+│       │   ├── add-backend-field.skill.js
+│       │   ├── add-form-input.skill.js
+│       │   ├── add-frontend-display.skill.js
+│       │   └── dynamic-test-scenario-generator.skill.js
+│       ├── conduit/                      对 sandbox-repo 的真实变更器
+│       │   ├── field-change.js           加字段（模型 + 控制器 + 迁移）
+│       │   ├── frontend-display-change.js 前端详情 / 列表展示
+│       │   ├── coverimage-change.js      封面图全栈确定性补丁
+│       │   ├── test-runner.js            真跑 vitest
+│       │   └── lint-runner.js            真跑 ESLint
+│       ├── adapters/                     外部资源适配器
+│       │   ├── model.adapter.js          火山方舟 Ark（豆包）
+│       │   ├── git-pr.adapter.js         GitHub 建分支 / commit / push / 开 PR
+│       │   ├── repo-adapter.js           sandbox-repo 读写 / git diff / restore
+│       │   ├── shell.adapter.js          子进程执行（git / npx）
+│       │   └── file-store.adapter.js     本地 JSON 原子读写
+│       ├── models/
+│       │   ├── card.model.js             需求交付卡
+│       │   └── evidence.model.js         证据
+│       ├── constants/
+│       │   ├── enums.js
+│       │   └── transitions.js            阶段状态转移表
+│       └── utils/
+│           └── id.js
+│
+├── frontend/                             React 18 + Vite 三栏工作台（:5173）
+│   ├── package.json
+│   ├── index.html
+│   ├── vite.config.js                    /api 代理 → :4000
+│   ├── scripts/
+│   │   ├── run-smoke.mjs                 SSR 冒烟自检（渲染全组件）
+│   │   └── smoke-entry.jsx
+│   └── src/
+│       ├── main.jsx
+│       ├── App.jsx                       三栏工作台主组件
+│       ├── styles.css
+│       ├── api/client.js                 后端调用封装
+│       └── components/                   面板组件
+│           ├── StageStepper.jsx          左栏阶段进度
+│           ├── IntakePanel.jsx           需求录入
+│           ├── ClarifyInterview.jsx      多轮澄清采访
+│           ├── RequirementCardPanel.jsx  需求交付卡
+│           ├── GatePanel.jsx             门控判定
+│           ├── ContextPackagePanel.jsx   上下文包
+│           ├── TestReadinessPanel.jsx    动态测试准出
+│           ├── ConduitLinkPanel.jsx      Conduit 联动（diff + PR）
+│           ├── EvidenceTimeline.jsx      证据链时间线
+│           ├── ConfirmBar.jsx            人工确认条
+│           ├── GuideOverlay.jsx          引导浮层
+│           ├── Value.jsx
+│           └── constants.js
+│
+├── data/                                 本地 JSON 持久化（无数据库）
+│   ├── cards/                            需求交付卡（Evidence 内嵌于卡）
+│   ├── runs/                             运行记录
+│   ├── mocks/coverImage.json             coverImage 精修样例
+│   └── skill-registry/
+│
+└── docs/
+    └── architecture.md                   系统架构图（2 张 Mermaid）
+
+# sandbox-repo/  —— Conduit fork（被 .gitignore，不在主仓内，本地复现时单独 clone）
 ```
 
 ---
