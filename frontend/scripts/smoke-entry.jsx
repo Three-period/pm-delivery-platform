@@ -6,6 +6,8 @@ import { GatePanel } from "../src/components/GatePanel.jsx";
 import { ContextPackagePanel } from "../src/components/ContextPackagePanel.jsx";
 import { TestReadinessPanel } from "../src/components/TestReadinessPanel.jsx";
 import { EvidenceTimeline } from "../src/components/EvidenceTimeline.jsx";
+import { IntakePanel } from "../src/components/IntakePanel.jsx";
+import { ConfirmBar } from "../src/components/ConfirmBar.jsx";
 import card from "../../data/cards/card_cover_image_001.json";
 
 const gate = {
@@ -19,7 +21,17 @@ const html =
   renderToStaticMarkup(<GatePanel gate={gate} />) +
   renderToStaticMarkup(<ContextPackagePanel card={card} />) +
   renderToStaticMarkup(<TestReadinessPanel card={card} />) +
-  renderToStaticMarkup(<EvidenceTimeline items={card.evidence} />);
+  renderToStaticMarkup(<EvidenceTimeline items={card.evidence} />) +
+  renderToStaticMarkup(<IntakePanel busy={false} onSubmit={() => {}} onLoadDemo={() => {}} />) +
+  renderToStaticMarkup(
+    <ConfirmBar
+      card={{ ...card, stage_status: "waiting_user" }}
+      gate={gate}
+      busy={false}
+      onConfirm={() => {}}
+      onReturn={() => {}}
+    />
+  );
 
 process.stdout.write("SMOKE_LEN=" + html.length + "\n");
 process.stdout.write("HAS_COVER=" + html.includes("coverImage") + "\n");

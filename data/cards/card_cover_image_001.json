@@ -3,7 +3,7 @@
   "run_id": "run_cover_image_001",
   "title": "Article supports coverImage",
   "mock_key": "coverImage",
-  "current_stage": "clarify",
+  "current_stage": "intake",
   "stage_status": "waiting_user",
   "overall_status": "release_ready",
   "raw_requirement": {
@@ -13,56 +13,54 @@
     "intake_gate_result": "pass"
   },
   "clarification": {
-    "completeness_level": "基本充分",
+    "core_goal": "为内容发布方提供文章封面图配置能力，为内容访问方提供适配展示，提升内容吸引力与信息辨识度",
     "target_user": [
-      "文章发布者（编辑、专栏作者等）"
+      "内部内容运营人员",
+      "外部认证/普通创作者",
+      "文章访问用户"
     ],
-    "core_goal": "通过可视化封面提升文章吸引力、点击率，丰富列表/详情页展示维度",
     "usage_scenario": [
-      "1. 创作者在发布/编辑文章时上传/选择系统库封面图",
-      "2. 文章列表页、详情页顶部正确展示封面图"
+      "内容运营/创作者在文章编辑页面上传本地封面图或从素材库选择已有图片",
+      "访问用户在文章列表页、推荐卡片页、文章详情页合理位置看到适配后的封面图"
     ],
     "in_scope": [
-      "1. 新建/编辑文章时添加、更换、删除封面图功能",
-      "2. 系统提供默认封面图推荐/兜底机制",
-      "3. 文章列表页适配固定/通用比例的封面展示",
-      "4. 文章详情页顶部封面展示功能"
+      "文章编辑模块新增封面图上传入口（支持本地文件、内置素材库选图）",
+      "对上传封面图做基础格式（常见图片格式）、文件大小的合规性校验",
+      "在列表页、推荐卡片页、文章详情页头部适配展示封面图",
+      "支持已发布/草稿文章修改/删除封面图"
     ],
     "out_of_scope": [
-      "1. 基于文章内容智能生成封面",
-      "2. 封面图的版权审核功能",
-      "3. 多封面图轮播、自定义裁剪区域功能",
-      "4. 封面图自动/手动打水印功能"
+      "封面图的智能裁剪核心区域（需选点或默认强制等比）",
+      "为不同渠道（如短视频平台摘要、邮件订阅）生成专用封面图规格",
+      "封面图版权溯源功能"
     ],
     "constraints": [
-      "1. 封面图需符合常见图文平台的格式、尺寸、大小规范（具体数值需确认）",
-      "2. 封面图内容需符合平台内容合规要求"
+      "需兼容现有文章发布/展示链路",
+      "素材库选图需复用现有已有的媒体资源管理模块"
     ],
-    "acceptance_direction": "1. 创作者添加/更换/删除封面图操作流程顺畅无卡顿；2. 文章列表、详情页封面展示无变形、无错位，适配不同端；3. 无上传封面时系统兜底封面正常生效",
+    "acceptance_direction": "运营/创作者可在编辑页完成封面图配置并预览发布效果，不同终端不同场景下封面图展示无异常（如无破损、不溢出边界）",
     "clarification_questions": [
-      "1. 文章的具体发布场景（如UGC社区、PGC专栏、OA知识库等）？",
-      "2. 封面图在列表页、详情页的展示尺寸比例/布局要求？",
-      "3. 系统是否需提供自带的封面图素材库？"
-    ],
-    "user_answers": [
-      "非必填",
-      "只做简单 URL 输入，不强制校验",
-      "老文章无值时不展示"
+      "封面图是否有明确的尺寸比例/文件大小限制？",
+      "已发布历史文章是否需要批量补充/管理封面图的入口？",
+      "详情页展示封面图时是否支持点击查看大图？"
     ],
     "anti_patterns": [
-      "1. 未明确业务场景直接提通用功能，可能导致展示适配或合规范围的偏差；2. 未限定内容审核/操作权限范围，存在合规风险"
+      "未明确指定封面图的应用场景和适配规则，默认全渠道同比例导致显示异常",
+      "未区分不同用户角色的上传权限/素材库权限",
+      "未预留封面图合规性扩展规则（如禁止涉黄涉暴图片的AI识别预留）"
     ],
+    "completeness_level": "基本充分",
     "clarify_gate_result": "pass",
     "model": "doubao (ark)",
     "ai_usage": {
-      "completion_tokens": 976,
+      "completion_tokens": 668,
       "prompt_tokens": 145,
-      "total_tokens": 1121,
+      "total_tokens": 813,
       "prompt_tokens_details": {
         "cached_tokens": 0
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 587
+        "reasoning_tokens": 274
       }
     },
     "_source": "ark-model"
@@ -312,7 +310,7 @@
       },
       {
         "type": "反模式路径",
-        "case": "针对「隐性约束缺失：未说明老数据与必填性」：非法或缺失输入不致崩溃，降级展示"
+        "case": "针对「未明确指定封面图的应用场景和适配规则，默认全渠道同比例导致显示异常」：非法或缺失输入不致崩溃，降级展示"
       },
       {
         "type": "回归路径",
@@ -380,7 +378,7 @@
   },
   "evidence": [
     {
-      "evidence_id": "ev_mq5eraqhuwwwzk",
+      "evidence_id": "ev_mq65w7fjbyi8e0",
       "stage": "intake",
       "agent": "Intake Agent",
       "skill": "requirement-typer",
@@ -391,10 +389,10 @@
         "mock:coverImage"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-08T16:11:09.977Z"
+      "created_at": "2026-06-09T04:50:48.607Z"
     },
     {
-      "evidence_id": "ev_mq5eraqm8qm3f4",
+      "evidence_id": "ev_mq65w7fs8gdezj",
       "stage": "intake",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -405,24 +403,24 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-08T16:11:09.982Z"
+      "created_at": "2026-06-09T04:50:48.616Z"
     },
     {
-      "evidence_id": "ev_mq5eraqqett2zp",
+      "evidence_id": "ev_mq65wpe3i6hth4",
       "stage": "clarify",
-      "agent": "Clarify Agent",
-      "skill": "clarify-question-generator",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
       "input_summary": "clarify 阶段输入",
-      "output_summary": "产出 clarification",
-      "decision_reason": "Mock Agent 产物",
+      "output_summary": "豆包真实澄清，tokens=813",
+      "decision_reason": "真实模型调用",
       "context_used": [
-        "mock:coverImage"
+        "model:ark"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-08T16:11:09.986Z"
+      "created_at": "2026-06-09T04:51:11.883Z"
     },
     {
-      "evidence_id": "ev_mq5eraqtvbws7f",
+      "evidence_id": "ev_mq65wpe9lolgg7",
       "stage": "clarify",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -433,10 +431,10 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-08T16:11:09.989Z"
+      "created_at": "2026-06-09T04:51:11.889Z"
     },
     {
-      "evidence_id": "ev_mq5eraqx8l3fis",
+      "evidence_id": "ev_mq65wpeiks1ur6",
       "stage": "prd",
       "agent": "PRD Agent",
       "skill": "prd-draft-generator",
@@ -447,10 +445,10 @@
         "mock:coverImage"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-08T16:11:09.993Z"
+      "created_at": "2026-06-09T04:51:11.898Z"
     },
     {
-      "evidence_id": "ev_mq5erar1tstutm",
+      "evidence_id": "ev_mq65wpeopk3kok",
       "stage": "prd",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -461,10 +459,10 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-08T16:11:09.997Z"
+      "created_at": "2026-06-09T04:51:11.904Z"
     },
     {
-      "evidence_id": "ev_mq5erar5mg1itr",
+      "evidence_id": "ev_mq65wpexx5t3l1",
       "stage": "technical_design",
       "agent": "Architect Agent",
       "skill": "impact-analyzer",
@@ -475,10 +473,10 @@
         "mock:coverImage"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-08T16:11:10.001Z"
+      "created_at": "2026-06-09T04:51:11.913Z"
     },
     {
-      "evidence_id": "ev_mq5erarafvqjkl",
+      "evidence_id": "ev_mq65wpf5erakne",
       "stage": "technical_design",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -489,10 +487,10 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-08T16:11:10.006Z"
+      "created_at": "2026-06-09T04:51:11.921Z"
     },
     {
-      "evidence_id": "ev_mq5erarecz83hu",
+      "evidence_id": "ev_mq65wpff58a2qr",
       "stage": "spec",
       "agent": "Spec Agent",
       "skill": "spec-task-splitter",
@@ -503,10 +501,10 @@
         "mock:coverImage"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-08T16:11:10.010Z"
+      "created_at": "2026-06-09T04:51:11.931Z"
     },
     {
-      "evidence_id": "ev_mq5erarjtlzvso",
+      "evidence_id": "ev_mq65wpfoe626lo",
       "stage": "spec",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -517,10 +515,10 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-08T16:11:10.015Z"
+      "created_at": "2026-06-09T04:51:11.941Z"
     },
     {
-      "evidence_id": "ev_mq5erb0b0w8p8g",
+      "evidence_id": "ev_mq65wpp066209n",
       "stage": "skill_execution",
       "agent": "Skill Runner",
       "skill": "add-backend-field/add-form-input/add-frontend-display/add-frontend-display",
@@ -531,10 +529,10 @@
         "spec.spec_tasks"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-08T16:11:10.331Z"
+      "created_at": "2026-06-09T04:51:12.276Z"
     },
     {
-      "evidence_id": "ev_mq5erb0il8hapr",
+      "evidence_id": "ev_mq65wpp7jc1vsl",
       "stage": "skill_execution",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -545,10 +543,10 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-08T16:11:10.338Z"
+      "created_at": "2026-06-09T04:51:12.283Z"
     },
     {
-      "evidence_id": "ev_mq5ercvr2nxqjb",
+      "evidence_id": "ev_mq65wubcbaebms",
       "stage": "dynamic_test",
       "agent": "Test Agent",
       "skill": "dynamic-test-scenario-generator",
@@ -561,10 +559,10 @@
         "clarification"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-08T16:11:12.759Z"
+      "created_at": "2026-06-09T04:51:18.264Z"
     },
     {
-      "evidence_id": "ev_mq5ercvyuy6iwf",
+      "evidence_id": "ev_mq65wubjwdhzw6",
       "stage": "dynamic_test",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -575,10 +573,10 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-08T16:11:12.766Z"
+      "created_at": "2026-06-09T04:51:18.271Z"
     },
     {
-      "evidence_id": "ev_mq5ercw9nzkako",
+      "evidence_id": "ev_mq65wubpv84zv7",
       "stage": "release",
       "agent": "Reporter Agent",
       "skill": "release-summary-generator",
@@ -589,10 +587,10 @@
         "all stages"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-08T16:11:12.777Z"
+      "created_at": "2026-06-09T04:51:18.277Z"
     },
     {
-      "evidence_id": "ev_mq5ercwjk3oz1c",
+      "evidence_id": "ev_mq65wubt1n7qzv",
       "stage": "release",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -603,10 +601,10 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-08T16:11:12.787Z"
+      "created_at": "2026-06-09T04:51:18.281Z"
     },
     {
-      "evidence_id": "ev_mq65j84oypg966",
+      "evidence_id": "ev_mq65wuc2ni5x5h",
       "stage": "release",
       "agent": "Orchestrator",
       "skill": "return",
@@ -617,10 +615,10 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-09T04:40:42.984Z"
+      "created_at": "2026-06-09T04:51:18.290Z"
     },
     {
-      "evidence_id": "ev_mq65j851174kye",
+      "evidence_id": "ev_mq65wuceu4b5nu",
       "stage": "intake",
       "agent": "Intake Agent",
       "skill": "requirement-typer",
@@ -631,39 +629,11 @@
         "mock:coverImage"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:40:42.997Z"
-    },
-    {
-      "evidence_id": "ev_mq65j85zufwg51",
-      "stage": "intake",
-      "agent": "Orchestrator",
-      "skill": "gate-engine",
-      "input_summary": "stage=intake",
-      "output_summary": "gate=pass; gate pass，推进到 clarify",
-      "decision_reason": "准出条件已满足",
-      "context_used": [
-        "card state"
-      ],
-      "human_confirmed": true,
-      "created_at": "2026-06-09T04:40:43.031Z"
-    },
-    {
-      "evidence_id": "ev_mq65jqnd1mui6u",
-      "stage": "clarify",
-      "agent": "Clarify Agent (豆包)",
-      "skill": "ark-clarify",
-      "input_summary": "clarify 阶段输入",
-      "output_summary": "豆包真实澄清，tokens=1121",
-      "decision_reason": "真实模型调用",
-      "context_used": [
-        "model:ark"
-      ],
-      "human_confirmed": false,
-      "created_at": "2026-06-09T04:41:06.985Z"
+      "created_at": "2026-06-09T04:51:18.302Z"
     }
   ],
   "feedback": [],
   "version": "0.1",
   "created_at": "2026-06-08T15:04:48.225Z",
-  "updated_at": "2026-06-09T04:41:06.988Z"
+  "updated_at": "2026-06-09T04:51:18.306Z"
 }
