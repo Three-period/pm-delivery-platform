@@ -56,26 +56,47 @@ const GATE_TABLE = {
   },
 };
 
+// 完整度达标的口径（其余值视为不足，触发澄清门控）
+const COMPLETE_LEVELS = ["充分", "基本充分"];
+
 // 各阶段判定规则：返回 pass / warning / blocked
 const RULES = {
   intake: (c) => (c.raw_requirement?.source_text ? "pass" : "blocked"),
-  clarify: (c) => (c.clarification?.core_goal ? "pass" : "blocked"),
+  // 澄清门控：无核心目标 -> blocked；PM 已采访作答 -> pass（已挖掘补全）；
+  // 识别到反模式或完整度不足 -> warning（拦下，触发采访）；否则 pass
+  clarify: (c) => {
+    const cl = c.clarification;
+    if (!cl?.core_goal) return "blocked";
+    if (cl.clarified_by_user) return "pass";
+    const hasAnti = Array.isArray(cl.anti_patterns) && cl.anti_patterns.length > 0;
+    const weak = cl.completeness_level && !COMPLETE_LEVELS.includes(cl.completeness_level);
+    return hasAnti || weak ? "warning" : "pass";
+  },
   prd: (c) => (c.prd?.prd_acceptance ? "pass" : "blocked"),
   technical_design: (c) => (c.technical_design?.technical_layers ? "pass" : "blocked"),
   spec: (c) =>
     Array.isArray(c.spec?.spec_tasks) && c.spec.spec_tasks.length > 0 ? "pass" : "blocked",
   skill_execution: (c) => (c.skill_execution?.code_change_summary ? "pass" : "blocked"),
-  // 真实单测通过 -> pass；只有场景未跑真实测试 -> warning（不假装 pass）
+  // 真实 lint + 单测共同判定：都过 -> pass；真测过但 lint 失败 -> warning（带风险）；真测失败 -> fail；只有 mock 场景 -> warning
   dynamic_test: (c) => {
-    if (c.dynamic_test?.real_test?.passed === true) return "pass";
-    return c.dynamic_test?.test_scenarios ? "warning" : "blocked";
+    const dt = c.dynamic_test;
+    if (dt?.real_test?.passed === true) {
+      if (dt.real_lint && dt.real_lint.passed === false) return "warning";
+      return "pass";
+    }
+    if (dt?.real_test?.passed === false) return "fail";
+    return dt?.test_scenarios ? "warning" : "blocked";
   },
-  release: (c) => (c.release?.release_summary ? "pass" : "blocked"),
+  // 提测门控：无摘要 -> blocked；最终结论非 pass（带风险）-> warning，需人工确认才提测
+  release: (c) => {
+    if (!c.release?.release_summary) return "blocked";
+    return c.release.final_gate_result === "pass" ? "pass" : "warning";
+  },
 };
 
 const REASONS = {
   pass: "准出条件已满足",
-  warning: "可继续但带风险（如真实 lint/test 未执行），需人工确认",
+  warning: "准出带风险（反模式/隐性约束未澄清，或真实测试未执行），需人工确认后推进",
   blocked: "缺少准出所需的阶段产物",
   fail: "当前产物不满足准出，需回退上游",
 };

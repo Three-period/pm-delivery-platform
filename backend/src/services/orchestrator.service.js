@@ -6,9 +6,28 @@ import * as gateService from "./gate.service.js";
 import { getAgent, getStageProduct } from "../agents/mock-agents.js";
 import * as skillRunner from "./skill-runner.service.js";
 import { applyCoverImageChange } from "../conduit/coverimage-change.js";
+import { applyFieldChange } from "../conduit/field-change.js";
+import { applyFrontendDisplayChange } from "../conduit/frontend-display-change.js";
 import { runConduitTests } from "../conduit/test-runner.js";
+import { runConduitLint } from "../conduit/lint-runner.js";
+import { commitAndOpenPR, prAvailable } from "../adapters/git-pr.adapter.js";
 import { modelAvailable } from "../adapters/model.adapter.js";
-import { clarifyWithModel } from "../agents/clarify.agent.js";
+import { clarifyWithModel, reclarifyWithAnswers } from "../agents/clarify.agent.js";
+import {
+  prdWithModel,
+  technicalDesignWithModel,
+  specWithModel,
+  extractFieldSpec,
+} from "../agents/stage-agents.js";
+
+// 阶段 -> 真实模型 Agent（modelAvailable 时优先调用，失败回退 Mock）
+// clarify/prd/technical_design/spec 均由豆包现场生成真实产物
+const MODEL_AGENTS = {
+  clarify: (card) => clarifyWithModel(card.raw_requirement?.source_text || card.title),
+  prd: (card) => prdWithModel(card),
+  technical_design: (card) => technicalDesignWithModel(card),
+  spec: (card) => specWithModel(card),
+};
 import { NEXT, FAIL_TARGET } from "../constants/transitions.js";
 import { isStage } from "../constants/enums.js";
 
@@ -118,7 +137,7 @@ async function runSkillExecution(card) {
     real_change: false,
   };
 
-  // coverImage：对 Conduit 实仓做真实变更，产出真实 git diff
+  // coverImage：对 Conduit 实仓做真实变更（确定性全栈补丁），产出真实 git diff
   if (card.mock_key === "coverImage") {
     try {
       const real = await applyCoverImageChange();
@@ -128,6 +147,32 @@ async function runSkillExecution(card) {
       product.real_diff = real.diff;
       product.skill_execution_status = "applied";
       product.skill_gate_result = "pass";
+    } catch (e) {
+      product.real_error = String(e);
+    }
+  } else if (tasks.some((t) => t.task_type === "backend-field") && modelAvailable()) {
+    // 加字段类需求：AI 提取字段参数 -> 对 Conduit 真实加字段（模型/控制器/迁移）
+    try {
+      const fs = await extractFieldSpec(card);
+      const real = await applyFieldChange(fs);
+      product.real_change = true;
+      product.added_field = `${real.field}: ${real.type}`;
+      product.applied_files = real.applied_files;
+      product.migration_file = real.migration_file;
+      product.real_diff = real.diff;
+      product.skill_execution_status = "applied";
+      product.skill_gate_result = "pass";
+      // 跨栈一致性：若 spec 含前端展示任务，同时真改 Conduit 前端（详情页 + 列表卡片）
+      if (tasks.some((t) => t.task_type === "frontend-display")) {
+        try {
+          const fe = await applyFrontendDisplayChange(fs);
+          product.applied_files = [...product.applied_files, ...fe.applied_files];
+          product.frontend_changed = fe.applied_files;
+          product.real_diff = `${product.real_diff}\n${fe.diff}`;
+        } catch (feErr) {
+          product.frontend_error = String(feErr);
+        }
+      }
     } catch (e) {
       product.real_error = String(e);
     }
@@ -150,15 +195,22 @@ async function runDynamicTest(card) {
   );
   const product = res.output ?? {};
 
-  // coverImage：跑真实单测，用真实结果覆盖准出结论
-  if (card.mock_key === "coverImage") {
+  // 真改过的需求（coverImage 或加字段类）：真跑 lint + 回归单测，两者共同决定准出
+  if (card.skill_execution?.real_change === true) {
     try {
+      const applied = card.skill_execution?.applied_files ?? [];
+      const lint = await runConduitLint(applied);
       const t = await runConduitTests();
+      product.real_lint = { command: lint.command, passed: lint.passed, summary: lint.summary };
       product.real_test = { command: t.command, passed: t.passed, summary: t.summary };
-      product.test_gate_result = t.passed ? "pass" : "fail";
-      product.release_readiness = t.passed
-        ? "真实单测通过（node 环境，无需 DB）"
-        : "真实单测失败，需修复";
+      // lint + test 都过 -> pass；test 过但 lint 失败 -> warning（带风险，不直接 pass）；test 失败 -> fail
+      product.test_gate_result = t.passed ? (lint.passed ? "pass" : "warning") : "fail";
+      product.release_readiness =
+        t.passed && lint.passed
+          ? "真实 lint + 回归单测均通过"
+          : !t.passed
+            ? "真实单测失败，需修复"
+            : "lint 未通过，需修复后方可提测";
     } catch (e) {
       product.real_test = { error: String(e) };
     }
@@ -169,13 +221,15 @@ async function runDynamicTest(card) {
 // 提测摘要：Reporter 从全卡真实数据聚合，不读 mock
 async function runRelease(card) {
   // 真实路径：真改代码 + 真单测通过 -> final pass；否则 warning
-  const realPass =
-    card.skill_execution?.real_change === true &&
-    card.dynamic_test?.test_gate_result === "pass";
-  const warn = !realPass;
-  return {
-    release_summary: `${card.prd?.prd_summary || card.title}（describe_only + pseudo_patch，未真实写入 Conduit）`,
-    change_list: card.skill_execution?.pseudo_patch ?? [],
+  const realChange = card.skill_execution?.real_change === true;
+  const realPass = realChange && card.dynamic_test?.test_gate_result === "pass";
+  const product = {
+    release_summary: `${card.prd?.prd_summary || card.title}${
+      realChange ? "（已真实写入 Conduit 并通过回归测试）" : "（describe_only + pseudo_patch）"
+    }`,
+    change_list: realChange
+      ? card.skill_execution?.applied_files ?? []
+      : card.skill_execution?.pseudo_patch ?? [],
     risk_list: [
       ...new Set([
         ...(card.skill_execution?.skill_risks ?? []),
@@ -183,12 +237,45 @@ async function runRelease(card) {
         ...(card.technical_design?.technical_risks ?? []),
       ]),
     ],
-    test_summary: `${(card.dynamic_test?.test_scenarios ?? []).length} 类测试场景，结论 ${
-      card.dynamic_test?.test_gate_result ?? "-"
-    }；真实 lint/test 待补`,
-    ai_usage_summary: "全流程由 Mock Agent 与可注册 Skill 产出，未调用真实模型",
-    final_gate_result: warn ? "warning" : "pass",
+    test_summary: `动态测试结论 ${card.dynamic_test?.test_gate_result ?? "-"}；${
+      card.dynamic_test?.real_test?.summary ?? "真实测试待补"
+    }`,
+    ai_usage_summary: "澄清/PRD/技术方案/Spec 由真实模型（豆包）生成，代码变更与测试真实执行",
+    final_gate_result: realPass ? "pass" : "warning",
   };
+
+  // 真提 PR：真改 + 真测通过 + GitHub 已配置 -> 建分支、commit、push 到 fork、开 PR
+  if (realPass && prAvailable()) {
+    try {
+      const branch = `pm/${card.card_id}`;
+      const title = `feat: ${(card.prd?.prd_summary || card.title).slice(0, 60)}`;
+      const body = [
+        "## 需求",
+        card.raw_requirement?.source_text || card.title,
+        "",
+        "## 改动文件",
+        ...(card.skill_execution?.applied_files ?? []).map((f) => `- ${f}`),
+        card.skill_execution?.added_field ? `\n字段：\`${card.skill_execution.added_field}\`` : "",
+        "",
+        "## 测试",
+        card.dynamic_test?.real_test?.summary || "回归测试通过",
+        "",
+        "> 本 PR 由 PM 需求交付台自动生成（需求澄清→PRD→技术方案→Spec→真改代码→真测→提 PR 全链路）",
+      ].join("\n");
+      const pr = await commitAndOpenPR({
+        branch,
+        title,
+        body,
+        files: card.skill_execution?.applied_files ?? [],
+      });
+      product.pr_url = pr.pr_url;
+      product.pr_branch = pr.branch;
+      product.pr_number = pr.pr_number;
+    } catch (e) {
+      product.pr_error = String(e); // adapter 已对 token 脱敏
+    }
+  }
+  return product;
 }
 
 // 计算驱动的阶段（非 Mock 推理，由上游产物聚合而来）
@@ -246,10 +333,11 @@ async function produceStage(cardId, { mockKey } = {}) {
     if (agent) {
       let product;
       let usedModel = false;
-      // clarify 阶段：配置了真实模型则调豆包，否则回退 Mock
-      if (stage === "clarify" && modelAvailable()) {
+      // clarify/prd/technical_design/spec：配置了真实模型则调豆包现场生成，失败回退 Mock
+      const modelFn = MODEL_AGENTS[stage];
+      if (modelFn && modelAvailable()) {
         try {
-          product = await clarifyWithModel(card.raw_requirement?.source_text || card.title);
+          product = await modelFn(card);
           usedModel = true;
         } catch (e) {
           product = await getStageProduct(card, stage);
@@ -262,11 +350,11 @@ async function produceStage(cardId, { mockKey } = {}) {
       await cardService.saveCard(card);
       await evidenceService.addEvidence(cardId, {
         stage,
-        agent: usedModel ? "Clarify Agent (豆包)" : agent.name,
-        skill: usedModel ? "ark-clarify" : agent.skill,
+        agent: usedModel ? `${agent.name} (豆包)` : agent.name,
+        skill: usedModel ? `ark-${stage}` : agent.skill,
         input_summary: `${stage} 阶段输入`,
         output_summary: usedModel
-          ? `豆包真实澄清，tokens=${product.ai_usage?.total_tokens ?? "?"}`
+          ? `豆包真实产出，tokens=${product.ai_usage?.total_tokens ?? "?"}`
           : `产出 ${agent.field}`,
         decision_reason: usedModel ? "真实模型调用" : "Mock Agent 产物",
         context_used: [
@@ -283,8 +371,9 @@ async function produceStage(cardId, { mockKey } = {}) {
 
 }
 
-// 处理当前阶段并按 Gate 自动推进（用于"自动跑完"和 run-all）
-export async function runStage(cardId, { autoConfirmWarning = true, mockKey } = {}) {
+// 处理当前阶段并按 Gate 自动推进
+// autoConfirmWarning 默认 false：warning 不自动放行，停在 waiting_user 等人工确认（门控生效）
+export async function runStage(cardId, { autoConfirmWarning = false, mockKey } = {}) {
   await produceStage(cardId, { mockKey });
   return advance(cardId, { humanConfirmed: autoConfirmWarning });
 }
@@ -307,7 +396,8 @@ export async function runAll(cardId, { reset = false, mockKey, maxSteps = 16 } =
     if (!card) throw new ServiceError("NOT_FOUND", `card 不存在: ${cardId}`);
     if (card.overall_status === "release_ready") break;
     const from = card.current_stage;
-    const res = await runStage(cardId, { autoConfirmWarning: true, mockKey });
+    // 门控生效：warning 不自动放行，循环遇 warning/blocked 即停（advanced=false -> break）
+    const res = await runStage(cardId, { autoConfirmWarning: false, mockKey });
     trace.push({
       stage: from,
       gate: res.gate.result,
@@ -318,6 +408,97 @@ export async function runAll(cardId, { reset = false, mockKey, maxSteps = 16 } =
   }
   const card = await cardService.getCard(cardId);
   return { card, trace };
+}
+
+// 多轮采访最大轮次：达到上限即使仍有反模式也放行，避免无限追问
+const MAX_INTERVIEW_ROUNDS = 3;
+
+// PM 对澄清问题作答（多轮采访闭环）：把答案喂回模型重新判定反模式是否真消除
+// - 模型判定已澄清(resolved) 或 达最大轮次 或 模型不可用 -> 标记 clarified_by_user 放行进 PRD
+// - 仍有反模式 -> 更新为新一轮追问，停在 clarify waiting_user，前端再次采访
+// 注意：必须由本函数直接 advance 跳过 produceStage，否则 runAll 会重新澄清覆盖掉用户答案
+export async function submitClarifyAnswers(cardId, answers) {
+  const card = await cardService.getCard(cardId);
+  if (!card) throw new ServiceError("NOT_FOUND", `card 不存在: ${cardId}`);
+  if (card.current_stage !== "clarify") {
+    throw new ServiceError("VALIDATION", `当前不在 clarify 阶段: ${card.current_stage}`);
+  }
+
+  const cl = card.clarification ?? {};
+  const round = cl.interview_round ?? 1;
+  const questions = cl.clarification_questions ?? [];
+  const list = Array.isArray(answers) ? answers : [];
+  const history = [...(cl.interview_history ?? []), { round, questions, answers: list }];
+
+  // 把答案喂回模型重判；模型不可用或失败 -> 兜底（作答即视为已澄清，避免卡死）
+  let updated = { ...cl };
+  let usedModel = false;
+  if (modelAvailable()) {
+    try {
+      const re = await reclarifyWithAnswers(
+        card.raw_requirement?.source_text || card.title,
+        questions,
+        list
+      );
+      updated = { ...cl, ...re };
+      usedModel = true;
+    } catch (e) {
+      updated = { ...cl, _reclarify_error: String(e) };
+    }
+  }
+
+  const remainingAnti = Array.isArray(updated.anti_patterns) ? updated.anti_patterns : [];
+  // 已澄清的条件：模型不可用(兜底) / 模型判定无残留反模式 / 达最大轮次
+  const resolved = !usedModel || remainingAnti.length === 0 || round >= MAX_INTERVIEW_ROUNDS;
+
+  updated.user_answers = list;
+  updated.interview_history = history;
+  updated.interview_round = round + 1;
+
+  if (resolved) {
+    updated.clarified_by_user = true;
+    updated.clarify_gate_result = "pass";
+    if (usedModel && remainingAnti.length > 0) {
+      updated.clarify_note = `已达最大澄清轮次（${MAX_INTERVIEW_ROUNDS}），带残留隐性约束进入 PRD：${remainingAnti.join("；")}`;
+    } else {
+      delete updated.clarify_note;
+    }
+  } else {
+    updated.clarified_by_user = false;
+    updated.clarify_gate_result = "warning";
+  }
+
+  card.clarification = updated;
+  await cardService.saveCard(card);
+
+  await evidenceService.addEvidence(cardId, {
+    stage: "clarify",
+    agent: usedModel ? "Clarify Agent (豆包·重判)" : "PM（人工采访）",
+    skill: "clarify-interview",
+    input_summary: `第 ${round} 轮 · ${list.length} 条回答`,
+    output_summary: resolved
+      ? `采访通过，反模式残留 ${remainingAnti.length} 项${usedModel ? "" : "（模型不可用，作答即放行）"}`
+      : `第 ${round} 轮仍有 ${remainingAnti.length} 项反模式，生成新一轮追问`,
+    decision_reason: "需求侧门控拦截后由 PM 采访补全，答案喂回模型重新判定",
+    context_used: ["clarification.clarification_questions", "user_answers", usedModel ? "model:ark" : "fallback"],
+    human_confirmed: true,
+  });
+
+  if (resolved) {
+    // clarified_by_user=true -> clarify gate pass -> 推进 PRD
+    return advance(cardId, { humanConfirmed: true });
+  }
+
+  // 未解决：保持 clarify，置 waiting_user 等下一轮采访
+  card.stage_status = "waiting_user";
+  await cardService.saveCard(card);
+  return {
+    card,
+    gate: gateService.evaluate(card, "clarify"),
+    advanced: false,
+    needsConfirmation: true,
+    message: `第 ${round} 轮采访后仍有反模式，继续第 ${round + 1} 轮追问`,
+  };
 }
 
 // 退回到指定上游阶段

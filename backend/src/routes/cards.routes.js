@@ -61,6 +61,18 @@ router.post("/:cardId/run", async (req, res, next) => {
   }
 });
 
+// POST /api/cards/:cardId/clarify-answers —— PM 提交澄清采访答案并推进
+// body: { answers: string[] }
+router.post("/:cardId/clarify-answers", async (req, res, next) => {
+  try {
+    const { answers } = req.body ?? {};
+    const result = await orchestrator.submitClarifyAnswers(req.params.cardId, answers);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
 // POST /api/cards/:cardId/return —— 退回到指定阶段
 // body: { targetStage }
 router.post("/:cardId/return", async (req, res, next) => {

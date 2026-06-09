@@ -1,4 +1,5 @@
 import { statusClass } from "./constants.js";
+import { InfoTip } from "./InfoTip.jsx";
 
 // 右栏：动态测试场景与准出结论
 export function TestReadinessPanel({ card }) {
@@ -8,6 +9,7 @@ export function TestReadinessPanel({ card }) {
     <div className="panel">
       <h3>
         动态测试准出
+        <InfoTip text="按需求动态生成的测试场景，以及真实 lint + 单测的执行结论（真测通过才放行提测）。" />
         {t.test_gate_result && (
           <span className={`badge ${statusClass(t.test_gate_result)}`}>{t.test_gate_result}</span>
         )}

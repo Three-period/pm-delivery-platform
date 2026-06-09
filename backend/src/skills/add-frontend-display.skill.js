@@ -14,12 +14,13 @@ export default {
     const field = ctx.fieldName || "coverImage";
     const module = task.target_module || "展示组件";
     return {
-      code_change_summary: `在 ${module} 条件渲染 ${field}：有值时展示图片，无值时不展示空图`,
+      code_change_summary: `在 ${module} 按字段类型条件渲染 ${field}（详情页 + 列表卡片），无值时不渲染空节点`,
       pseudo_patch: [
-        `${module}: + {article.${field} && <img src={article.${field}} alt="cover" />}`,
+        `${module}: + {article.${field} && <span className="article-${field}">…按类型展示…</span>}`,
       ],
-      verification_hint: task.verification || `有值展示、无值不渲染`,
-      risks: ["describe_only：未真实写入仓库"],
+      verification_hint: task.verification || `有值展示、无值不渲染；前端 build/lint 不破`,
+      // 真改由 orchestrator 调 conduit/frontend-display-change.js 落地，非 describe_only
+      risks: ["真改前端展示组件，需确保前端构建/lint 不破坏"],
     };
   },
 };

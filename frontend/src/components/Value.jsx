@@ -30,5 +30,9 @@ export function Value({ v }) {
     );
   }
   if (typeof v === "boolean") return <span>{v ? "是" : "否"}</span>;
+  // 长文本/多行（如 git diff、代码片段）用 pre 渲染，避免平铺成一长串
+  if (typeof v === "string" && (v.includes("\n") || v.length > 160)) {
+    return <pre className="diff">{v}</pre>;
+  }
   return <span>{String(v)}</span>;
 }

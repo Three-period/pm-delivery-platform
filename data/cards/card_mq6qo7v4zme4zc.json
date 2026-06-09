@@ -1,0 +1,115 @@
+{
+  "card_id": "card_mq6qo7v4zme4zc",
+  "run_id": "run_mq6qo7v46hqcge",
+  "title": "??",
+  "mock_key": null,
+  "current_stage": "clarify",
+  "stage_status": "waiting_user",
+  "overall_status": "active",
+  "raw_requirement": {
+    "source_text": "????????",
+    "requirement_type": "通用需求（Mock 模板）",
+    "intake_quality": "待澄清",
+    "intake_gate_result": "pass"
+  },
+  "clarification": {
+    "core_goal": "未明确给出业务/产品核心目标",
+    "target_user": "未明确给出目标用户群体",
+    "usage_scenario": "未明确给出典型使用场景",
+    "in_scope": [],
+    "out_of_scope": [],
+    "constraints": [],
+    "acceptance_direction": "未明确给出验收标准方向",
+    "clarification_questions": [
+      "请您用清晰的语言阐述本次需求的核心目标/要解决的具体问题",
+      "请您明确本次需求的目标用户群体",
+      "请您说明该需求的典型使用场景"
+    ],
+    "anti_patterns": [
+      "完全无实质业务/产品诉求的空泛需求（仅含无效字符）"
+    ],
+    "completeness_level": "基本充分",
+    "clarify_gate_result": "warning",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 399,
+      "prompt_tokens": 140,
+      "total_tokens": 539,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 269
+      }
+    },
+    "_source": "ark-model"
+  },
+  "prd": {},
+  "technical_design": {},
+  "spec": {},
+  "skill_execution": {},
+  "dynamic_test": {},
+  "release": {},
+  "evidence": [
+    {
+      "evidence_id": "ev_mq6qo7vqiazd47",
+      "stage": "intake",
+      "agent": "Intake Agent",
+      "skill": "requirement-typer",
+      "input_summary": "intake 阶段输入",
+      "output_summary": "产出 raw_requirement",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:32:27.878Z"
+    },
+    {
+      "evidence_id": "ev_mq6qo7vvyxge4g",
+      "stage": "intake",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=intake",
+      "output_summary": "gate=pass; gate pass，推进到 clarify",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:32:27.883Z"
+    },
+    {
+      "evidence_id": "ev_mq6qoi0h67xal1",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "豆包真实澄清，tokens=539",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:32:41.009Z"
+    },
+    {
+      "evidence_id": "ev_mq6qoi0ozgz6mi",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=warning; warning：需人工确认后方可推进",
+      "decision_reason": "准出带风险（反模式/隐性约束未澄清，或真实测试未执行），需人工确认后推进",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:32:41.016Z"
+    }
+  ],
+  "feedback": [],
+  "version": "0.1",
+  "created_at": "2026-06-09T14:32:27.861Z",
+  "updated_at": "2026-06-09T14:32:41.017Z"
+}

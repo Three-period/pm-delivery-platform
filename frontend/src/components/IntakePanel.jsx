@@ -1,11 +1,15 @@
 import { useState } from "react";
+import { InfoTip } from "./InfoTip.jsx";
 
 // 中栏顶部：PM 需求输入入口
 export function IntakePanel({ busy, onSubmit, onLoadDemo }) {
   const [text, setText] = useState("");
   return (
     <div className="panel intake">
-      <h3>① 输入 PM 需求</h3>
+      <h3>
+        ① 输入 PM 需求
+        <InfoTip text="在这里输入需求。系统会自动澄清并逐关推进；需求模糊会被拦下，要求你补充后再继续。" />
+      </h3>
       <textarea
         className="intake-input"
         rows={3}

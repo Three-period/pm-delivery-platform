@@ -1,0 +1,136 @@
+{
+  "card_id": "card_mq6rnjw2elui6t",
+  "run_id": "run_mq6rnjw27724t0",
+  "title": "我希望针对某一页能像拉抽屉一样展示出详细的内容",
+  "mock_key": null,
+  "current_stage": "clarify",
+  "stage_status": "waiting_user",
+  "overall_status": "active",
+  "raw_requirement": {
+    "source_text": "我希望针对某一页能像拉抽屉一样展示出详细的内容\n",
+    "requirement_type": "通用需求（Mock 模板）",
+    "intake_quality": "待澄清",
+    "intake_gate_result": "pass"
+  },
+  "clarification": {
+    "core_goal": "在某应用/平台的指定主页面上以抽屉式交互展示关联或补充的详细内容，平衡主界面信息密度与内容可读性/操作性",
+    "target_user": "访问/操作该指定应用/平台对应关联主界面的终端用户",
+    "usage_scenario": [
+      "主界面信息列表项点击触发抽屉，展示该条数据的完整详情",
+      "主界面操作按钮触发抽屉，展示对应功能的补充配置/说明",
+      "用户误触或完成内容查看/操作后，通过手势或按钮快速收起抽屉"
+    ],
+    "in_scope": [
+      "实现某指定主页面上抽屉式控件的基础触发逻辑",
+      "实现该抽屉的核心展示状态：完整展开、完全收起及符合主流的动画过渡",
+      "支持在抽屉内加载预设的关联或补充详细内容模块"
+    ],
+    "out_of_scope": [
+      "非指定主页面的抽屉功能",
+      "抽屉的自定义主题/样式个性化配置",
+      "抽屉内容的实时/离线缓存、复杂动态数据拉取策略",
+      "抽屉的手势以外的复杂交互（如长按编辑内容模块）",
+      "跨设备/跨平台适配的极端情况优化"
+    ],
+    "constraints": [
+      "抽屉展开/收起的动画时长需符合主流移动端/Web端交互规范（如300-500ms）",
+      "抽屉内容不能超出当前设备/浏览器视口的有效可交互显示区域",
+      "抽屉交互操作需与该指定页面的其他核心交互逻辑无冲突",
+      "需适配该指定页面的当前布局结构与视觉风格"
+    ],
+    "acceptance_direction": "抽屉交互流畅无卡顿，触发方式清晰可感知，内容展示完整无截断，收起/展开过渡自然，不遮挡页面核心功能按钮/关键信息",
+    "clarification_questions": [
+      "指定是哪款应用/平台的哪一个具体功能页面？",
+      "抽屉的触发方式、滑动方向、展开占比（全屏/半屏等）有明确要求吗？",
+      "抽屉内需要展示的是哪类预设详细内容模块（列表项详情、功能配置、帮助文档等）？"
+    ],
+    "anti_patterns": [
+      "隐性假设团队已对齐「该页」「详细内容」的具体指代对象，未做前置边界确认",
+      "隐性假设抽屉的交互形态、性能、适配性无需额外讨论即可直接按通用规范交付",
+      "未说明抽屉与原页面其他交互（如侧边导航、滚动）的优先级关系"
+    ],
+    "completeness_level": "基本充分",
+    "clarify_gate_result": "warning",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 1213,
+      "prompt_tokens": 155,
+      "total_tokens": 1368,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 728
+      }
+    },
+    "_source": "ark-model"
+  },
+  "prd": {},
+  "technical_design": {},
+  "spec": {},
+  "skill_execution": {},
+  "dynamic_test": {},
+  "release": {},
+  "evidence": [
+    {
+      "evidence_id": "ev_mq6tkuw2af4ekd",
+      "stage": "intake",
+      "agent": "Intake Agent",
+      "skill": "requirement-typer",
+      "input_summary": "intake 阶段输入",
+      "output_summary": "产出 raw_requirement",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T15:53:49.922Z"
+    },
+    {
+      "evidence_id": "ev_mq6tkuwcl566lw",
+      "stage": "intake",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=intake",
+      "output_summary": "gate=pass; gate pass，推进到 clarify",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T15:53:49.932Z"
+    },
+    {
+      "evidence_id": "ev_mq6tliam1c4ppy",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "豆包真实澄清，tokens=1368",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T15:54:20.254Z"
+    },
+    {
+      "evidence_id": "ev_mq6tliaw3y6ty1",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=warning; warning：需人工确认后方可推进",
+      "decision_reason": "准出带风险（反模式/隐性约束未澄清，或真实测试未执行），需人工确认后推进",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T15:54:20.264Z"
+    }
+  ],
+  "feedback": [],
+  "version": "0.1",
+  "created_at": "2026-06-09T14:59:56.405Z",
+  "updated_at": "2026-06-09T15:54:20.264Z"
+}

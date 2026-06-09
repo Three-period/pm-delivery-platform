@@ -1,0 +1,489 @@
+{
+  "card_id": "card_mq6q6d8uijoi45",
+  "run_id": "run_mq6q6d8uj8567f",
+  "title": "发文章是可以@别人",
+  "mock_key": null,
+  "current_stage": "release",
+  "stage_status": "pass",
+  "overall_status": "release_ready",
+  "raw_requirement": {
+    "source_text": "发文章是可以@别人",
+    "requirement_type": "通用需求（Mock 模板）",
+    "intake_quality": "待澄清",
+    "intake_gate_result": "pass"
+  },
+  "clarification": {
+    "core_goal": "让内容创作者在发布文章时便捷通知、关联特定社区主体，提升文章精准触达与互动参与",
+    "target_user": "社区类内容平台的已激活账号内容创作者（普通用户/KOC/KOL/机构号）",
+    "usage_scenario": "美食探店创作者发图文时@同行好友、推荐店铺官方账号、美食话题主持人；职场经验分享者@提及的行业前辈、公司认证号",
+    "in_scope": [
+      "文章编辑器输入框支持输入“@”后1-3个字符内触发合规社区主体联想列表",
+      "选中主体后在文章内容中高亮展示、支持单独删除选中的@主体",
+      "文章发布时系统自动触发合规范围内的@主体关联通知",
+      "文章详情页展示的@主体支持点击跳转至对应主页",
+      "编辑器失焦再聚焦后保留未提交的@联想状态",
+      "发布前支持批量预览/确认@主体名单"
+    ],
+    "out_of_scope": [
+      "@社区外非注册用户/跨平台账号",
+      "私信通知的深度自定义（如自定义通知文案、优先级）",
+      "@评论内容、已删除内容、动态内容",
+      "@主体触发后续付费推广/引流行为的功能模块",
+      "对@内容的语义分析（如自动判定@合理性）"
+    ],
+    "constraints": [
+      "仅可@社区内状态为“已激活、未被限流封禁”的主体",
+      "输入“@”后需至少输入1个字符才触发联想列表",
+      "单次发布文章的@主体数量需符合平台反骚扰规则",
+      "关联通知需支持用户在设置中关闭此类提醒"
+    ],
+    "acceptance_direction": "@触发联想响应速度≤1s、联想结果与输入关键词匹配度≥80%、操作流程（触发-选择-删除-确认）无明显卡顿、合规范围内@主体通知触达率≥95%、高亮跳转功能正常无报错",
+    "clarification_questions": [
+      "可@的主体范围仅包括社区内普通账号，还是可扩展至话题主持人、官方号、话题标签等特定社区标识？",
+      "单次发布文章的@主体数量是否有明确上限？若有上限具体为多少？",
+      "文章发布成功后，是否支持新增或删除已有的@主体？"
+    ],
+    "anti_patterns": [
+      "未预先设定可@主体范围、单次@数量上限，默认全量开放导致严重的社区骚扰与内容审核压力",
+      "未要求输入“@”后的前置触发字符，默认直接下拉全量社区账号，既降低输入效率又存在用户隐私泄露风险（暴露全量活跃账号）"
+    ],
+    "completeness_level": "基本充分",
+    "clarify_gate_result": "pass",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 962,
+      "prompt_tokens": 145,
+      "total_tokens": 1107,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 439
+      }
+    },
+    "_source": "ark-model"
+  },
+  "prd": {
+    "prd_mode": "新建/变更",
+    "prd_summary": "针对「发文章是可以@别人」形成 PRD",
+    "prd_rules": [
+      "按澄清结论实现"
+    ],
+    "prd_acceptance": [
+      "发文章是可以@别人 功能可用",
+      "不破坏既有功能"
+    ],
+    "prd_risks": [
+      "需求细节待补"
+    ],
+    "prd_gate_result": "pass"
+  },
+  "technical_design": {
+    "technical_layers": [
+      "frontend",
+      "backend"
+    ],
+    "candidate_modules": [
+      "相关页面",
+      "相关接口/模型"
+    ],
+    "technical_path": "实现「发文章是可以@别人」涉及的前后端改动",
+    "matched_skills": [
+      "add-backend-field",
+      "add-frontend-display"
+    ],
+    "technical_risks": [
+      "真实文件路径未知（Conduit 占位）"
+    ],
+    "context_packages": {
+      "C0": "需求包：澄清结论与 PRD 验收",
+      "C1": "架构包：目标仓库分层",
+      "C2": "模块包：相关页面与接口",
+      "C3": "证据包：相似历史方案"
+    },
+    "technical_gate_result": "warning"
+  },
+  "spec": {
+    "spec_tasks": [
+      {
+        "task_id": "T01",
+        "task_type": "backend-field",
+        "target_layer": "backend",
+        "target_module": "相关模型",
+        "suggested_skill": "add-backend-field",
+        "verification": "接口响应包含新字段"
+      },
+      {
+        "task_id": "T02",
+        "task_type": "frontend-display",
+        "target_layer": "frontend",
+        "target_module": "相关页面",
+        "suggested_skill": "add-frontend-display",
+        "verification": "页面展示该字段"
+      },
+      {
+        "task_id": "T03",
+        "task_type": "dynamic-test",
+        "target_layer": "test",
+        "target_module": "测试场景",
+        "suggested_skill": "dynamic-test-scenario-generator",
+        "verification": "生成测试场景"
+      }
+    ],
+    "task_dependencies": [],
+    "spec_gate_result": "pass"
+  },
+  "skill_execution": {
+    "matched_engineering_skills": [
+      "add-backend-field",
+      "add-frontend-display"
+    ],
+    "skill_results": [
+      {
+        "task_id": "T01",
+        "skill_id": "add-backend-field",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 相关模型 新增字段 目标字段（STRING，可空），创建/编辑接口透传该字段",
+          "pseudo_patch": [
+            "相关模型: + 目标字段: { type: DataTypes.STRING, allowNull: true }",
+            "routes: 创建/更新时读取并保存 req.body.article.目标字段"
+          ],
+          "verification_hint": "接口响应包含新字段",
+          "risks": [
+            "describe_only：未真实写入仓库",
+            "真实文件路径占位 <CONDUIT>"
+          ]
+        }
+      },
+      {
+        "task_id": "T02",
+        "skill_id": "add-frontend-display",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 相关页面 条件渲染 目标字段：有值时展示图片，无值时不展示空图",
+          "pseudo_patch": [
+            "相关页面: + {article.目标字段 && <img src={article.目标字段} alt=\"cover\" />}"
+          ],
+          "verification_hint": "页面展示该字段",
+          "risks": [
+            "describe_only：未真实写入仓库"
+          ]
+        }
+      }
+    ],
+    "code_change_summary": "在 相关模型 新增字段 目标字段（STRING，可空），创建/编辑接口透传该字段；在 相关页面 条件渲染 目标字段：有值时展示图片，无值时不展示空图",
+    "pseudo_patch": [
+      "相关模型: + 目标字段: { type: DataTypes.STRING, allowNull: true }",
+      "routes: 创建/更新时读取并保存 req.body.article.目标字段",
+      "相关页面: + {article.目标字段 && <img src={article.目标字段} alt=\"cover\" />}"
+    ],
+    "verification_hint": "接口响应包含新字段；页面展示该字段",
+    "skill_risks": [
+      "describe_only：未真实写入仓库",
+      "真实文件路径占位 <CONDUIT>"
+    ],
+    "skill_execution_status": "warning",
+    "skill_gate_result": "warning",
+    "real_change": false
+  },
+  "dynamic_test": {
+    "test_scenarios": [
+      {
+        "type": "正常路径",
+        "case": "填写合法值后：发文章是可以@别人 功能可用"
+      },
+      {
+        "type": "边界路径",
+        "case": "目标字段 为空/缺省时不展示空内容"
+      },
+      {
+        "type": "反模式路径",
+        "case": "针对「未预先设定可@主体范围、单次@数量上限，默认全量开放导致严重的社区骚扰与内容审核压力」：非法或缺失输入不致崩溃，降级展示"
+      },
+      {
+        "type": "回归路径",
+        "case": "原有创建/编辑/列表/详情功能不受影响"
+      },
+      {
+        "type": "跨栈一致性",
+        "case": "frontend/backend 各层 目标字段 字段命名与读写一致"
+      }
+    ],
+    "test_results": [
+      {
+        "type": "正常路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "边界路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "反模式路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "回归路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "跨栈一致性",
+        "status": "mock_pass"
+      }
+    ],
+    "test_gate_result": "warning",
+    "failure_reason": null,
+    "feedback_target": null,
+    "release_readiness": "warning：Mock 通过，真实 lint/test 待执行后转 pass"
+  },
+  "release": {
+    "release_summary": "针对「发文章是可以@别人」形成 PRD（describe_only + pseudo_patch，未真实写入 Conduit）",
+    "change_list": [
+      "相关模型: + 目标字段: { type: DataTypes.STRING, allowNull: true }",
+      "routes: 创建/更新时读取并保存 req.body.article.目标字段",
+      "相关页面: + {article.目标字段 && <img src={article.目标字段} alt=\"cover\" />}"
+    ],
+    "risk_list": [
+      "describe_only：未真实写入仓库",
+      "真实文件路径占位 <CONDUIT>",
+      "需求细节待补",
+      "真实文件路径未知（Conduit 占位）"
+    ],
+    "test_summary": "5 类测试场景，结论 warning；真实 lint/test 待补",
+    "ai_usage_summary": "全流程由 Mock Agent 与可注册 Skill 产出，未调用真实模型",
+    "final_gate_result": "warning"
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_mq6q6da956i5nm",
+      "stage": "intake",
+      "agent": "Intake Agent",
+      "skill": "requirement-typer",
+      "input_summary": "intake 阶段输入",
+      "output_summary": "产出 raw_requirement",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:18:35.073Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6dae3gonlh",
+      "stage": "intake",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=intake",
+      "output_summary": "gate=pass; gate pass，推进到 clarify",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T14:18:35.078Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x60sag3a8",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "豆包真实澄清，tokens=1107",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:19:00.840Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x653atgu3",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=pass; gate pass，推进到 prd",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T14:19:00.845Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x69kuslwy",
+      "stage": "prd",
+      "agent": "PRD Agent",
+      "skill": "prd-draft-generator",
+      "input_summary": "prd 阶段输入",
+      "output_summary": "产出 prd",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:19:00.849Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x6cxuxv91",
+      "stage": "prd",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=prd",
+      "output_summary": "gate=pass; gate pass，推进到 technical_design",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T14:19:00.852Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x6go47e8q",
+      "stage": "technical_design",
+      "agent": "Architect Agent",
+      "skill": "impact-analyzer",
+      "input_summary": "technical_design 阶段输入",
+      "output_summary": "产出 technical_design",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:19:00.856Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x6j37afkz",
+      "stage": "technical_design",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=technical_design",
+      "output_summary": "gate=pass; gate pass，推进到 spec",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T14:19:00.859Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x6n998ub8",
+      "stage": "spec",
+      "agent": "Spec Agent",
+      "skill": "spec-task-splitter",
+      "input_summary": "spec 阶段输入",
+      "output_summary": "产出 spec",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:19:00.863Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x6sdvd067",
+      "stage": "spec",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=spec",
+      "output_summary": "gate=pass; gate pass，推进到 skill_execution",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T14:19:00.868Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x6weh7xxq",
+      "stage": "skill_execution",
+      "agent": "Skill Runner",
+      "skill": "add-backend-field/add-frontend-display",
+      "input_summary": "skill_execution 阶段输入",
+      "output_summary": "命中 2 个 Skill，输出变更说明与伪 patch",
+      "decision_reason": "按 task_type/suggested_skill 命中可注册 Skill",
+      "context_used": [
+        "spec.spec_tasks"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:19:00.872Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x70ms1aed",
+      "stage": "skill_execution",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=skill_execution",
+      "output_summary": "gate=pass; gate pass，推进到 dynamic_test",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T14:19:00.876Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x73baexl3",
+      "stage": "dynamic_test",
+      "agent": "Test Agent",
+      "skill": "dynamic-test-scenario-generator",
+      "input_summary": "dynamic_test 阶段输入",
+      "output_summary": "生成 5 类测试场景，准出 warning",
+      "decision_reason": "测试场景由 PRD 验收/反模式/技术影响动态生成",
+      "context_used": [
+        "prd",
+        "skill_execution",
+        "clarification"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:19:00.879Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x77jltpf5",
+      "stage": "dynamic_test",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=dynamic_test",
+      "output_summary": "gate=warning; warning 已人工确认，推进到 release",
+      "decision_reason": "可继续但带风险（如真实 lint/test 未执行），需人工确认",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T14:19:00.883Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x7afe889v",
+      "stage": "release",
+      "agent": "Reporter Agent",
+      "skill": "release-summary-generator",
+      "input_summary": "release 阶段输入",
+      "output_summary": "输出提测摘要，final=warning",
+      "decision_reason": "从全卡产物聚合提测摘要与风险清单",
+      "context_used": [
+        "all stages"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T14:19:00.886Z"
+    },
+    {
+      "evidence_id": "ev_mq6q6x7d7ohshg",
+      "stage": "release",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=release",
+      "output_summary": "gate=pass; gate pass，推进到 release",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T14:19:00.889Z"
+    }
+  ],
+  "feedback": [],
+  "version": "0.1",
+  "created_at": "2026-06-09T14:18:35.025Z",
+  "updated_at": "2026-06-09T14:19:00.890Z"
+}

@@ -36,5 +36,7 @@ export const runStage = (id) => post(`/api/cards/${id}/run-stage`, {});
 export const processStage = (id) => post(`/api/cards/${id}/process-stage`, {});
 export const advance = (id, body = {}) => post(`/api/cards/${id}/advance`, body);
 export const returnTo = (id, targetStage) => post(`/api/cards/${id}/return`, { targetStage });
+export const submitClarifyAnswers = (id, answers) =>
+  post(`/api/cards/${id}/clarify-answers`, { answers });
 export const evaluateGate = (id, stage) => post(`/api/gates/evaluate`, { cardId: id, stage });
 export const getSkills = () => fetch(`/api/skills`).then(json);

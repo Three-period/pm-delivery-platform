@@ -1,0 +1,129 @@
+{
+  "card_id": "card_mq6v2j9t9ykuqt",
+  "run_id": "run_mq6v2j9tnqd8l6",
+  "title": "给文章加点赞数量的显示",
+  "mock_key": null,
+  "current_stage": "clarify",
+  "stage_status": "waiting_user",
+  "overall_status": "active",
+  "raw_requirement": {
+    "source_text": "给文章加点赞数量的显示",
+    "requirement_type": "通用需求（Mock 模板）",
+    "intake_quality": "待澄清",
+    "intake_gate_result": "pass"
+  },
+  "clarification": {
+    "core_goal": "展示文章内容的累计正向互动点赞数量，辅助内容浏览者快速获取内容价值初步参考、感知当前互动热度",
+    "target_user": "暂定面向内容生态中所有有浏览权限的普通用户",
+    "usage_scenario": [
+      "普通用户浏览单篇公开/半公开内容正文页时查看",
+      "普通用户在内容列表（如首页推荐、个人动态列表、搜索结果列表）的内容卡片上查看"
+    ],
+    "in_scope": [
+      "按需求方未明确的现有内容展示链路的合理位置（正文页/内容列表）配置并展示单篇文章累计点赞数量"
+    ],
+    "out_of_scope": [
+      "点赞数量的实时性更新策略优化（如区分前台后台更新频率）",
+      "点赞计数的异常处理（如刷赞过滤逻辑、数据回滚后的展示逻辑）",
+      "运营方/内容创作者专属的点赞详情展示（如点赞用户画像、点赞时间线）",
+      "点赞以外其他互动指标（如踩、收藏、评论）的联动展示",
+      "点赞按钮的新增/调整/美化"
+    ],
+    "constraints": [
+      "需依赖现有文章点赞数据接口或统一计数系统",
+      "需遵循现有内容展示链路的UI/UX规范要求"
+    ],
+    "acceptance_direction": "需求方未明确的核心验收项需补充后定义，当前仅初步：展示位置与UI规范不冲突、展示数据与现有存储接口返回值一致",
+    "clarification_questions": [
+      "仅面向前台普通用户展示，还是需同步覆盖运营/创作者后台？",
+      "点赞数量的实时性要求是什么（如5分钟更新、点击后同步、实时推送）？",
+      "展示位置具体要求在哪些内容展示场景的哪些具体位置？"
+    ],
+    "anti_patterns": [
+      "未明确展示场景与实时性直接开发，可能导致返工或不符合业务预期；默认默认所有链路覆盖，易造成不必要的开发成本浪费"
+    ],
+    "completeness_level": "基本充分",
+    "clarify_gate_result": "warning",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 600,
+      "prompt_tokens": 146,
+      "total_tokens": 746,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 221
+      }
+    },
+    "_source": "ark-model"
+  },
+  "prd": {},
+  "technical_design": {},
+  "spec": {},
+  "skill_execution": {},
+  "dynamic_test": {},
+  "release": {},
+  "evidence": [
+    {
+      "evidence_id": "ev_mq6vnmaj35xuct",
+      "stage": "intake",
+      "agent": "Intake Agent",
+      "skill": "requirement-typer",
+      "input_summary": "intake 阶段输入",
+      "output_summary": "产出 raw_requirement",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:51:57.979Z"
+    },
+    {
+      "evidence_id": "ev_mq6vnmaogn355w",
+      "stage": "intake",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=intake",
+      "output_summary": "gate=pass; gate pass，推进到 clarify",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:51:57.984Z"
+    },
+    {
+      "evidence_id": "ev_mq6vo0qdysb620",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "豆包真实产出，tokens=746",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:52:16.693Z"
+    },
+    {
+      "evidence_id": "ev_mq6vo0qhtrf3se",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=warning; warning：需人工确认后方可推进",
+      "decision_reason": "准出带风险（反模式/隐性约束未澄清，或真实测试未执行），需人工确认后推进",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:52:16.697Z"
+    }
+  ],
+  "feedback": [],
+  "version": "0.1",
+  "created_at": "2026-06-09T16:35:34.294Z",
+  "updated_at": "2026-06-09T16:52:16.698Z"
+}

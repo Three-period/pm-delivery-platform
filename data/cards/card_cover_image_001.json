@@ -3,8 +3,8 @@
   "run_id": "run_cover_image_001",
   "title": "Article supports coverImage",
   "mock_key": "coverImage",
-  "current_stage": "intake",
-  "stage_status": "waiting_user",
+  "current_stage": "release",
+  "stage_status": "pass",
   "overall_status": "release_ready",
   "raw_requirement": {
     "source_text": "我希望文章支持封面图",
@@ -13,57 +13,78 @@
     "intake_gate_result": "pass"
   },
   "clarification": {
-    "core_goal": "为内容发布方提供文章封面图配置能力，为内容访问方提供适配展示，提升内容吸引力与信息辨识度",
-    "target_user": [
-      "内部内容运营人员",
-      "外部认证/普通创作者",
-      "文章访问用户"
-    ],
+    "core_goal": "为文章配置视觉标识元素",
+    "target_user": "文章的创作者、编辑者",
     "usage_scenario": [
-      "内容运营/创作者在文章编辑页面上传本地封面图或从素材库选择已有图片",
-      "访问用户在文章列表页、推荐卡片页、文章详情页合理位置看到适配后的封面图"
+      "用户创建/编辑文章时配置封面图"
     ],
     "in_scope": [
-      "文章编辑模块新增封面图上传入口（支持本地文件、内置素材库选图）",
-      "对上传封面图做基础格式（常见图片格式）、文件大小的合规性校验",
-      "在列表页、推荐卡片页、文章详情页头部适配展示封面图",
-      "支持已发布/草稿文章修改/删除封面图"
+      "文章支持与1张图片建立封面关联关系"
     ],
     "out_of_scope": [
-      "封面图的智能裁剪核心区域（需选点或默认强制等比）",
-      "为不同渠道（如短视频平台摘要、邮件订阅）生成专用封面图规格",
-      "封面图版权溯源功能"
+      "支持关联多张封面图",
+      "封面图自动生成",
+      "封面图版权保护处理"
     ],
-    "constraints": [
-      "需兼容现有文章发布/展示链路",
-      "素材库选图需复用现有已有的媒体资源管理模块"
-    ],
-    "acceptance_direction": "运营/创作者可在编辑页完成封面图配置并预览发布效果，不同终端不同场景下封面图展示无异常（如无破损、不溢出边界）",
+    "constraints": [],
+    "acceptance_direction": "",
     "clarification_questions": [
-      "封面图是否有明确的尺寸比例/文件大小限制？",
-      "已发布历史文章是否需要批量补充/管理封面图的入口？",
-      "详情页展示封面图时是否支持点击查看大图？"
+      "是否需要限定封面图的文件格式（如jpg/png/webp等）、单文件大小上限、不同展示场景（如文章列表、搜索结果、文章详情页）的比例要求？",
+      "封面图的来源是否支持：①系统公共素材库；②用户个人专属素材库；③本地上传；④第三方URL粘贴？",
+      "是否允许在文章发布后单独编辑更换封面图，以及隐藏/显示封面图（含列表/详情页是否可分别控制）？"
     ],
-    "anti_patterns": [
-      "未明确指定封面图的应用场景和适配规则，默认全渠道同比例导致显示异常",
-      "未区分不同用户角色的上传权限/素材库权限",
-      "未预留封面图合规性扩展规则（如禁止涉黄涉暴图片的AI识别预留）"
-    ],
-    "completeness_level": "基本充分",
+    "anti_patterns": [],
+    "completeness_level": "充分",
     "clarify_gate_result": "pass",
     "model": "doubao (ark)",
     "ai_usage": {
-      "completion_tokens": 668,
-      "prompt_tokens": 145,
-      "total_tokens": 813,
+      "completion_tokens": 1624,
+      "prompt_tokens": 271,
+      "total_tokens": 1895,
       "prompt_tokens_details": {
         "cached_tokens": 0
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 274
+        "reasoning_tokens": 1420
       }
     },
-    "_source": "ark-model"
+    "_source": "ark-reclarify",
+    "resolved": true,
+    "user_answers": [
+      "???",
+      "????URL???????",
+      "?????????"
+    ],
+    "interview_history": [
+      {
+        "round": 1,
+        "questions": [
+          "文章封面图的来源限制（仅支持本地上传/支持素材库/支持网络粘贴转存？）是什么？",
+          "文章封面图的必填性（强制/可选？必填的话是否区分文章类型？）是什么？",
+          "展示端适配的尺寸、格式、大小规范（如移动端/PC端最小最大分辨率、PNG/JPG/JPEG/WEBP限制、单图不超2M等）有什么要求？"
+        ],
+        "answers": [
+          "???",
+          "????URL???????",
+          "?????????"
+        ]
+      },
+      {
+        "round": 2,
+        "questions": [
+          "1. 是否需要限定封面图的具体文件大小、展示场景比例？",
+          "2. 素材库是否需要支持个人专属封面图存储？",
+          "3. 是否允许文章发布后隐藏封面图？"
+        ],
+        "answers": [
+          "???",
+          "????URL???????",
+          "?????????"
+        ]
+      }
+    ],
+    "interview_round": 3,
+    "clarified_by_user": true
   },
   "prd": {
     "prd_mode": "变更已有 PRD",
@@ -310,7 +331,7 @@
       },
       {
         "type": "反模式路径",
-        "case": "针对「未明确指定封面图的应用场景和适配规则，默认全渠道同比例导致显示异常」：非法或缺失输入不致崩溃，降级展示"
+        "case": "针对「隐性约束缺失」：非法或缺失输入不致崩溃，降级展示"
       },
       {
         "type": "回归路径",
@@ -378,7 +399,7 @@
   },
   "evidence": [
     {
-      "evidence_id": "ev_mq65w7fjbyi8e0",
+      "evidence_id": "ev_mq6ttqb04icvsm",
       "stage": "intake",
       "agent": "Intake Agent",
       "skill": "requirement-typer",
@@ -389,10 +410,10 @@
         "mock:coverImage"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:50:48.607Z"
+      "created_at": "2026-06-09T16:00:43.884Z"
     },
     {
-      "evidence_id": "ev_mq65w7fs8gdezj",
+      "evidence_id": "ev_mq6ttqb5s3lols",
       "stage": "intake",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -402,25 +423,83 @@
       "context_used": [
         "card state"
       ],
-      "human_confirmed": true,
-      "created_at": "2026-06-09T04:50:48.616Z"
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:00:43.889Z"
     },
     {
-      "evidence_id": "ev_mq65wpe3i6hth4",
+      "evidence_id": "ev_mq6tty3d80gumw",
       "stage": "clarify",
       "agent": "Clarify Agent (豆包)",
       "skill": "ark-clarify",
       "input_summary": "clarify 阶段输入",
-      "output_summary": "豆包真实澄清，tokens=813",
+      "output_summary": "豆包真实澄清，tokens=459",
       "decision_reason": "真实模型调用",
       "context_used": [
         "model:ark"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:51:11.883Z"
+      "created_at": "2026-06-09T16:00:53.977Z"
     },
     {
-      "evidence_id": "ev_mq65wpe9lolgg7",
+      "evidence_id": "ev_mq6tty3hw03qvv",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=warning; warning：需人工确认后方可推进",
+      "decision_reason": "准出带风险（反模式/隐性约束未澄清，或真实测试未执行），需人工确认后推进",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:00:53.981Z"
+    },
+    {
+      "evidence_id": "ev_mq6tuvhgb90nrk",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "豆包真实澄清，tokens=1075",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:01:37.252Z"
+    },
+    {
+      "evidence_id": "ev_mq6tuvhlvcaldd",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=warning; warning：需人工确认后方可推进",
+      "decision_reason": "准出带风险（反模式/隐性约束未澄清，或真实测试未执行），需人工确认后推进",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:01:37.257Z"
+    },
+    {
+      "evidence_id": "ev_mq6tvtu7o49y0h",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包·重判)",
+      "skill": "clarify-interview",
+      "input_summary": "第 2 轮 · 3 条回答",
+      "output_summary": "采访通过，反模式残留 0 项",
+      "decision_reason": "需求侧门控拦截后由 PM 采访补全，答案喂回模型重新判定",
+      "context_used": [
+        "clarification.clarification_questions",
+        "user_answers",
+        "model:ark"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T16:02:21.775Z"
+    },
+    {
+      "evidence_id": "ev_mq6tvtug5dxocg",
       "stage": "clarify",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -431,10 +510,10 @@
         "card state"
       ],
       "human_confirmed": true,
-      "created_at": "2026-06-09T04:51:11.889Z"
+      "created_at": "2026-06-09T16:02:21.784Z"
     },
     {
-      "evidence_id": "ev_mq65wpeiks1ur6",
+      "evidence_id": "ev_mq6tvtuufa2p8i",
       "stage": "prd",
       "agent": "PRD Agent",
       "skill": "prd-draft-generator",
@@ -445,10 +524,10 @@
         "mock:coverImage"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:51:11.898Z"
+      "created_at": "2026-06-09T16:02:21.798Z"
     },
     {
-      "evidence_id": "ev_mq65wpeopk3kok",
+      "evidence_id": "ev_mq6tvtv3qlqkqv",
       "stage": "prd",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -458,11 +537,11 @@
       "context_used": [
         "card state"
       ],
-      "human_confirmed": true,
-      "created_at": "2026-06-09T04:51:11.904Z"
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:02:21.807Z"
     },
     {
-      "evidence_id": "ev_mq65wpexx5t3l1",
+      "evidence_id": "ev_mq6tvtvcgeenxz",
       "stage": "technical_design",
       "agent": "Architect Agent",
       "skill": "impact-analyzer",
@@ -473,10 +552,10 @@
         "mock:coverImage"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:51:11.913Z"
+      "created_at": "2026-06-09T16:02:21.816Z"
     },
     {
-      "evidence_id": "ev_mq65wpf5erakne",
+      "evidence_id": "ev_mq6tvtvmclvy67",
       "stage": "technical_design",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -486,11 +565,11 @@
       "context_used": [
         "card state"
       ],
-      "human_confirmed": true,
-      "created_at": "2026-06-09T04:51:11.921Z"
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:02:21.826Z"
     },
     {
-      "evidence_id": "ev_mq65wpff58a2qr",
+      "evidence_id": "ev_mq6tvtvwzom2bg",
       "stage": "spec",
       "agent": "Spec Agent",
       "skill": "spec-task-splitter",
@@ -501,10 +580,10 @@
         "mock:coverImage"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:51:11.931Z"
+      "created_at": "2026-06-09T16:02:21.836Z"
     },
     {
-      "evidence_id": "ev_mq65wpfoe626lo",
+      "evidence_id": "ev_mq6tvtw4eohb96",
       "stage": "spec",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -514,11 +593,11 @@
       "context_used": [
         "card state"
       ],
-      "human_confirmed": true,
-      "created_at": "2026-06-09T04:51:11.941Z"
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:02:21.844Z"
     },
     {
-      "evidence_id": "ev_mq65wpp066209n",
+      "evidence_id": "ev_mq6tvuu7a31gmp",
       "stage": "skill_execution",
       "agent": "Skill Runner",
       "skill": "add-backend-field/add-form-input/add-frontend-display/add-frontend-display",
@@ -529,10 +608,10 @@
         "spec.spec_tasks"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:51:12.276Z"
+      "created_at": "2026-06-09T16:02:23.071Z"
     },
     {
-      "evidence_id": "ev_mq65wpp7jc1vsl",
+      "evidence_id": "ev_mq6tvuudb1pm80",
       "stage": "skill_execution",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -542,11 +621,11 @@
       "context_used": [
         "card state"
       ],
-      "human_confirmed": true,
-      "created_at": "2026-06-09T04:51:12.283Z"
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:02:23.077Z"
     },
     {
-      "evidence_id": "ev_mq65wubcbaebms",
+      "evidence_id": "ev_mq6tvxu1x5yxmy",
       "stage": "dynamic_test",
       "agent": "Test Agent",
       "skill": "dynamic-test-scenario-generator",
@@ -559,10 +638,10 @@
         "clarification"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:51:18.264Z"
+      "created_at": "2026-06-09T16:02:26.953Z"
     },
     {
-      "evidence_id": "ev_mq65wubjwdhzw6",
+      "evidence_id": "ev_mq6tvxu71xx9xw",
       "stage": "dynamic_test",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -572,11 +651,11 @@
       "context_used": [
         "card state"
       ],
-      "human_confirmed": true,
-      "created_at": "2026-06-09T04:51:18.271Z"
+      "human_confirmed": false,
+      "created_at": "2026-06-09T16:02:26.959Z"
     },
     {
-      "evidence_id": "ev_mq65wubpv84zv7",
+      "evidence_id": "ev_mq6tvxuf16djj1",
       "stage": "release",
       "agent": "Reporter Agent",
       "skill": "release-summary-generator",
@@ -587,10 +666,10 @@
         "all stages"
       ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:51:18.277Z"
+      "created_at": "2026-06-09T16:02:26.967Z"
     },
     {
-      "evidence_id": "ev_mq65wubt1n7qzv",
+      "evidence_id": "ev_mq6tvxukho3kp5",
       "stage": "release",
       "agent": "Orchestrator",
       "skill": "gate-engine",
@@ -600,40 +679,12 @@
       "context_used": [
         "card state"
       ],
-      "human_confirmed": true,
-      "created_at": "2026-06-09T04:51:18.281Z"
-    },
-    {
-      "evidence_id": "ev_mq65wuc2ni5x5h",
-      "stage": "release",
-      "agent": "Orchestrator",
-      "skill": "return",
-      "input_summary": "current=release",
-      "output_summary": "从 release 退回到 intake",
-      "decision_reason": "人工退回",
-      "context_used": [
-        "card state"
-      ],
-      "human_confirmed": true,
-      "created_at": "2026-06-09T04:51:18.290Z"
-    },
-    {
-      "evidence_id": "ev_mq65wuceu4b5nu",
-      "stage": "intake",
-      "agent": "Intake Agent",
-      "skill": "requirement-typer",
-      "input_summary": "intake 阶段输入",
-      "output_summary": "产出 raw_requirement",
-      "decision_reason": "Mock Agent 产物",
-      "context_used": [
-        "mock:coverImage"
-      ],
       "human_confirmed": false,
-      "created_at": "2026-06-09T04:51:18.302Z"
+      "created_at": "2026-06-09T16:02:26.972Z"
     }
   ],
   "feedback": [],
   "version": "0.1",
   "created_at": "2026-06-08T15:04:48.225Z",
-  "updated_at": "2026-06-09T04:51:18.306Z"
+  "updated_at": "2026-06-09T16:02:26.972Z"
 }

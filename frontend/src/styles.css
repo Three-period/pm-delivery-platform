@@ -74,11 +74,13 @@ h3 { font-size: 14px; margin: 0 0 12px; display: flex; align-items: center; gap:
 
 /* 阶段进度 */
 .stage-list { list-style: none; margin: 0; padding: 0; position: relative; }
-.stage-list::before {
-  content: ""; position: absolute; left: 13px; top: 12px; bottom: 12px;
-  width: 2px; background: var(--border);
-}
 .stage { display: flex; align-items: center; gap: 10px; padding: 9px 0; position: relative; }
+/* 连接线分段：每个节点画一条连到上一个节点的线段，走到哪段才点亮哪段（通畅=绿） */
+.stage:not(:first-child)::before {
+  content: ""; position: absolute; left: 12px; bottom: 50%; height: 100%;
+  width: 2px; background: var(--border); z-index: 0;
+}
+.stage.done::before, .stage.current::before { background: var(--ok-fg); }
 .marker {
   width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
   display: grid; place-items: center; font-size: 12px; font-weight: 700;
@@ -178,3 +180,37 @@ h3 { font-size: 14px; margin: 0 0 12px; display: flex; align-items: center; gap:
 .ev-skill { font-size: 11px; }
 .ev-body { margin-top: 5px; }
 .ev-reason { margin-top: 3px; font-size: 12px; }
+
+/* 澄清采访表单 */
+.interview { border-top: 3px solid var(--warn-fg); }
+.interview-anti {
+  background: var(--warn-bg); color: var(--warn-fg);
+  border-radius: 8px; padding: 10px 12px; margin: 8px 0 12px;
+}
+.interview-anti .val-list { margin: 4px 0 0; }
+.interview-q { margin: 10px 0; }
+.interview-q label { display: block; font-weight: 600; margin-bottom: 6px; }
+
+/* Conduit 联动面板 */
+.conduit { border-top: 3px solid var(--ok-fg); }
+.conduit code {
+  background: var(--neutral-bg); padding: 1px 6px; border-radius: 5px;
+  font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+}
+.conduit a { color: var(--primary); font-weight: 600; }
+.pr-box { margin: 6px 0 12px; padding: 10px 12px; background: var(--ok-bg); border-radius: 10px; }
+.btn-pr { display: inline-block; background: var(--ok-fg); color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.btn-pr:hover { opacity: .9; }
+.pr-branch { margin-top: 6px; }
+.conduit-files, .conduit-cmd { margin-top: 10px; }
+.conduit-files .k, .conduit-cmd .k { color: var(--muted); font-size: 13px; display: block; margin-bottom: 4px; }
+
+/* diff / 代码块 */
+.diff {
+  background: #0f1729; color: #d6e2ff; border-radius: 8px;
+  padding: 10px 12px; margin: 6px 0 0; overflow-x: auto;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px; line-height: 1.45; white-space: pre; max-height: 320px;
+}
+.diff-box { margin-top: 10px; }
+.diff-box summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: 13px; }

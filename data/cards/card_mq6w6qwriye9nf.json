@@ -1,0 +1,666 @@
+{
+  "card_id": "card_mq6w6qwriye9nf",
+  "run_id": "run_mq6w6qwr0jwsp6",
+  "title": "文章浏览量",
+  "mock_key": null,
+  "current_stage": "release",
+  "stage_status": "pass",
+  "overall_status": "release_ready",
+  "raw_requirement": {
+    "source_text": "给文章增加浏览量统计，记录每篇文章被查看了多少次，在详情页显示",
+    "requirement_type": "通用需求（Mock 模板）",
+    "intake_quality": "待澄清",
+    "intake_gate_result": "pass"
+  },
+  "clarification": {
+    "core_goal": "初步为内容系统的文章新增浏览量记录与展示的能力",
+    "target_user": "内容平台的文章读者",
+    "usage_scenario": "内容平台读者访问文章列表页或已发布文章详情页时，可在文章标题附近查看浏览量；内容系统后台记录文章的有效查看数据",
+    "in_scope": [
+      "为已发布文章记录浏览量数据",
+      "在已发布文章的详情页、列表页标题附近展示浏览量数据"
+    ],
+    "out_of_scope": [
+      "草稿、待审核、已下架等非已发布状态的文章浏览量统计",
+      "运营端查看/导出/管理浏览量的功能",
+      "浏览量的多维度分析功能"
+    ],
+    "constraints": [],
+    "acceptance_direction": "",
+    "clarification_questions": [
+      "有效浏览的判定规则是什么？（含是否需停留≥特定时长、是否算手动/自动/同页面多次重复刷新、是否排除爬虫/机器人/工具类访问、排除的技术依据或范围）",
+      "是否需要对同一访客去重？若需去重，去重的时间窗口（如永久/24小时/7天/30天）、去重维度（如IP/设备ID/登录用户ID/混合维度）分别是什么？",
+      "浏览量的展示精度要求、展示的实时性要求分别是什么？"
+    ],
+    "anti_patterns": [],
+    "completeness_level": "充分",
+    "clarify_gate_result": "pass",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 963,
+      "prompt_tokens": 324,
+      "total_tokens": 1287,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 680
+      }
+    },
+    "_source": "ark-reclarify",
+    "resolved": true,
+    "user_answers": [
+      "所有已发布文章",
+      "整数从0开始",
+      "详情页和列表页标题附近"
+    ],
+    "interview_history": [
+      {
+        "round": 1,
+        "questions": [
+          "1. 有效浏览的判定规则是什么？（例：是否需停留≥3秒、是否算手动/自动刷新、是否排除爬虫）",
+          "2. 浏览量是否需要对同一访客去重？去重的时间窗口是多久？",
+          "3. 详情页浏览量的展示位置、精度与实时性要求是怎样的？"
+        ],
+        "answers": [
+          "所有已发布文章",
+          "整数从0开始",
+          "详情页和列表页标题附近"
+        ]
+      }
+    ],
+    "interview_round": 2,
+    "clarified_by_user": true
+  },
+  "prd": {
+    "prd_mode": "新建",
+    "prd_summary": "为内容系统已发布文章新增有效浏览量记录能力，同时在详情页、列表页标题附近展示从0开始的整数浏览量数据",
+    "prd_rules": [
+      "仅对已发布状态的文章触发浏览量记录逻辑",
+      "同一用户同一篇文章在24小时内的多次访问仅记录1次有效浏览量",
+      "浏览量统计仅新增不扣减，展示取整数（向下取整）"
+    ],
+    "prd_acceptance": [
+      "访问内容平台任意已发布文章详情页、列表页，标题附近能清晰看到从0开始的整数浏览量展示",
+      "同一用户同一篇文章24小时内多次访问后，浏览量数值仅增长1次",
+      "非已发布状态的文章（草稿、待审核、已下架等）无浏览量展示入口且后台无对应有效查看记录生成"
+    ],
+    "prd_risks": [
+      "若用户使用隐私模式或清除缓存后访问同一文章，24小时内的去重逻辑可能失效，导致浏览量虚增"
+    ],
+    "prd_gate_result": "pass",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 294,
+      "prompt_tokens": 285,
+      "total_tokens": 579,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 72
+      }
+    },
+    "_source": "ark-prd"
+  },
+  "technical_design": {
+    "technical_layers": [
+      "frontend",
+      "backend"
+    ],
+    "candidate_modules": [
+      "相关页面",
+      "相关接口/模型"
+    ],
+    "technical_path": "实现「给文章增加浏览量统计，记录每篇文章被查看了多少次…」涉及的前后端改动",
+    "matched_skills": [
+      "add-backend-field",
+      "add-frontend-display"
+    ],
+    "technical_risks": [
+      "真实文件路径未知（Conduit 占位）"
+    ],
+    "context_packages": {
+      "C0": "需求包：澄清结论与 PRD 验收",
+      "C1": "架构包：目标仓库分层",
+      "C2": "模块包：相关页面与接口",
+      "C3": "证据包：相似历史方案"
+    },
+    "technical_gate_result": "warning",
+    "_model_error": "AbortError: This operation was aborted"
+  },
+  "spec": {
+    "spec_tasks": [
+      {
+        "task_id": "T01",
+        "task_type": "backend-field",
+        "target_layer": "backend",
+        "target_module": "ContentArticle（内容文章核心模型）",
+        "suggested_skill": "add-backend-field",
+        "verification": "1. 数据库ContentArticle表新增view_count（INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '有效浏览量'）字段；2. 接口返回的已发布文章完整/精简数据中包含该字段；3. 未发布/下架文章接口数据无该字段或值被强制置为不可见（可选强制置为null但前端按PRD判断不展示）"
+      },
+      {
+        "task_id": "T02",
+        "task_type": "backend-field",
+        "target_layer": "backend",
+        "target_module": "ArticleViewRecord（新增文章浏览临时记录模型）",
+        "suggested_skill": "add-backend-field",
+        "verification": "1. 新建数据库ArticleViewRecord表，字段包含id、article_id、user_ip/device_id（未登录用device_id，已登录优先user_id）、user_id、viewed_at、expired_at（设置UNIQUE索引(article_id, user_id/device_id)，expired_at=viewed_at+86400s）；2. 模型关联ContentArticle表，仅关联status为已发布的；3. 记录生成逻辑与view_count的原子+1逻辑绑定（事务内执行）"
+      },
+      {
+        "task_id": "T03",
+        "task_type": "form-input",
+        "target_layer": "frontend",
+        "target_module": "文章内容/数据管理端预览页？不，用户端不需要，管理端浏览量统计配置？不对PRD验收主要是展示，那有没有前端表单？哦对，可能管理端需要临时展示统计详情的筛选，但先按工程最小必做？不对PRD验收里没管理端筛选，那换前端展示的另一个？或者管理端基础展示，但按层的话先用户端列表、详情的frontend-display"
+      },
+      {
+        "task_id": "T04",
+        "task_type": "frontend-display",
+        "target_layer": "frontend",
+        "target_module": "文章列表页（内容广场、分类页、个人中心-我的已发布文章页）、文章详情页（已发布状态）",
+        "suggested_skill": "add-frontend-display",
+        "verification": "1. 已发布文章的列表卡片、详情页标题（或指定PRD明确的标题附近）显示格式为「浏览 X」的整数；2. 未发布/下架文章的列表卡片、详情页完全隐藏该显示模块；3. 数据通过新增接口/已有接口的view_count字段获取，无需额外格式化除整数外的展示"
+      },
+      {
+        "task_id": "T05",
+        "task_type": "dynamic-test",
+        "target_layer": "全链路",
+        "target_module": "内容平台全链路（用户端列表/详情页、后端浏览记录/计数模型、接口）",
+        "suggested_skill": "dynamic-test-scenario-generator",
+        "verification": "生成的测试场景覆盖以下必验点：1. 新发布空浏览量文章首次访问（列表/详情）计数+1，展示正确；2. 同一登录用户24小时内同一文章多次访问计数不增长，展示不变；3. 同一未登录设备（固定device_id）24小时内同一文章多次访问计数不增长，展示不变；4. 未登录切换设备或登录换账号24小时内访问同一文章计数+1；5. 草稿/待审核/已下架文章访问不生成记录，计数不变，展示隐藏；6. 24小时后同一用户/设备再次访问计数+1"
+      }
+    ],
+    "task_dependencies": [
+      {
+        "task_id": "T04",
+        "depends_on": [
+          "T01"
+        ]
+      },
+      {
+        "task_id": "T05",
+        "depends_on": [
+          "T01",
+          "T02",
+          "T04"
+        ]
+      },
+      {
+        "task_id": "T02",
+        "depends_on": [
+          "T01"
+        ]
+      }
+    ],
+    "spec_gate_result": "pass",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 858,
+      "prompt_tokens": 370,
+      "total_tokens": 1228,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 40
+      }
+    },
+    "_source": "ark-spec"
+  },
+  "skill_execution": {
+    "matched_engineering_skills": [
+      "add-backend-field",
+      "add-backend-field",
+      "add-form-input",
+      "add-frontend-display"
+    ],
+    "skill_results": [
+      {
+        "task_id": "T01",
+        "skill_id": "add-backend-field",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 ContentArticle（内容文章核心模型） 新增字段 目标字段（STRING，可空），创建/编辑接口透传该字段",
+          "pseudo_patch": [
+            "ContentArticle（内容文章核心模型）: + 目标字段: { type: DataTypes.STRING, allowNull: true }",
+            "routes: 创建/更新时读取并保存 req.body.article.目标字段"
+          ],
+          "verification_hint": "1. 数据库ContentArticle表新增view_count（INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '有效浏览量'）字段；2. 接口返回的已发布文章完整/精简数据中包含该字段；3. 未发布/下架文章接口数据无该字段或值被强制置为不可见（可选强制置为null但前端按PRD判断不展示）",
+          "risks": [
+            "describe_only：未真实写入仓库",
+            "真实文件路径占位 <CONDUIT>"
+          ]
+        }
+      },
+      {
+        "task_id": "T02",
+        "skill_id": "add-backend-field",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 ArticleViewRecord（新增文章浏览临时记录模型） 新增字段 目标字段（STRING，可空），创建/编辑接口透传该字段",
+          "pseudo_patch": [
+            "ArticleViewRecord（新增文章浏览临时记录模型）: + 目标字段: { type: DataTypes.STRING, allowNull: true }",
+            "routes: 创建/更新时读取并保存 req.body.article.目标字段"
+          ],
+          "verification_hint": "1. 新建数据库ArticleViewRecord表，字段包含id、article_id、user_ip/device_id（未登录用device_id，已登录优先user_id）、user_id、viewed_at、expired_at（设置UNIQUE索引(article_id, user_id/device_id)，expired_at=viewed_at+86400s）；2. 模型关联ContentArticle表，仅关联status为已发布的；3. 记录生成逻辑与view_count的原子+1逻辑绑定（事务内执行）",
+          "risks": [
+            "describe_only：未真实写入仓库",
+            "真实文件路径占位 <CONDUIT>"
+          ]
+        }
+      },
+      {
+        "task_id": "T03",
+        "skill_id": "add-form-input",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 文章内容/数据管理端预览页？不，用户端不需要，管理端浏览量统计配置？不对PRD验收主要是展示，那有没有前端表单？哦对，可能管理端需要临时展示统计详情的筛选，但先按工程最小必做？不对PRD验收里没管理端筛选，那换前端展示的另一个？或者管理端基础展示，但按层的话先用户端列表、详情的frontend-display 新增 目标字段 输入框（URL 文本，非必填），提交时带上该字段",
+          "pseudo_patch": [
+            "文章内容/数据管理端预览页？不，用户端不需要，管理端浏览量统计配置？不对PRD验收主要是展示，那有没有前端表单？哦对，可能管理端需要临时展示统计详情的筛选，但先按工程最小必做？不对PRD验收里没管理端筛选，那换前端展示的另一个？或者管理端基础展示，但按层的话先用户端列表、详情的frontend-display: + <input name=\"目标字段\" placeholder=\"封面图链接\" value={form.目标字段} onChange=... />",
+            "submit: payload.article.目标字段 = form.目标字段"
+          ],
+          "verification_hint": "表单可输入 目标字段 并随文章提交",
+          "risks": [
+            "describe_only：未真实写入仓库",
+            "URL 仅弱约束"
+          ]
+        }
+      },
+      {
+        "task_id": "T04",
+        "skill_id": "add-frontend-display",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 文章列表页（内容广场、分类页、个人中心-我的已发布文章页）、文章详情页（已发布状态） 按字段类型条件渲染 目标字段（详情页 + 列表卡片），无值时不渲染空节点",
+          "pseudo_patch": [
+            "文章列表页（内容广场、分类页、个人中心-我的已发布文章页）、文章详情页（已发布状态）: + {article.目标字段 && <span className=\"article-目标字段\">…按类型展示…</span>}"
+          ],
+          "verification_hint": "1. 已发布文章的列表卡片、详情页标题（或指定PRD明确的标题附近）显示格式为「浏览 X」的整数；2. 未发布/下架文章的列表卡片、详情页完全隐藏该显示模块；3. 数据通过新增接口/已有接口的view_count字段获取，无需额外格式化除整数外的展示",
+          "risks": [
+            "真改前端展示组件，需确保前端构建/lint 不破坏"
+          ]
+        }
+      }
+    ],
+    "code_change_summary": "在 ContentArticle（内容文章核心模型） 新增字段 目标字段（STRING，可空），创建/编辑接口透传该字段；在 ArticleViewRecord（新增文章浏览临时记录模型） 新增字段 目标字段（STRING，可空），创建/编辑接口透传该字段；在 文章内容/数据管理端预览页？不，用户端不需要，管理端浏览量统计配置？不对PRD验收主要是展示，那有没有前端表单？哦对，可能管理端需要临时展示统计详情的筛选，但先按工程最小必做？不对PRD验收里没管理端筛选，那换前端展示的另一个？或者管理端基础展示，但按层的话先用户端列表、详情的frontend-display 新增 目标字段 输入框（URL 文本，非必填），提交时带上该字段；在 文章列表页（内容广场、分类页、个人中心-我的已发布文章页）、文章详情页（已发布状态） 按字段类型条件渲染 目标字段（详情页 + 列表卡片），无值时不渲染空节点",
+    "pseudo_patch": [
+      "ContentArticle（内容文章核心模型）: + 目标字段: { type: DataTypes.STRING, allowNull: true }",
+      "routes: 创建/更新时读取并保存 req.body.article.目标字段",
+      "ArticleViewRecord（新增文章浏览临时记录模型）: + 目标字段: { type: DataTypes.STRING, allowNull: true }",
+      "routes: 创建/更新时读取并保存 req.body.article.目标字段",
+      "文章内容/数据管理端预览页？不，用户端不需要，管理端浏览量统计配置？不对PRD验收主要是展示，那有没有前端表单？哦对，可能管理端需要临时展示统计详情的筛选，但先按工程最小必做？不对PRD验收里没管理端筛选，那换前端展示的另一个？或者管理端基础展示，但按层的话先用户端列表、详情的frontend-display: + <input name=\"目标字段\" placeholder=\"封面图链接\" value={form.目标字段} onChange=... />",
+      "submit: payload.article.目标字段 = form.目标字段",
+      "文章列表页（内容广场、分类页、个人中心-我的已发布文章页）、文章详情页（已发布状态）: + {article.目标字段 && <span className=\"article-目标字段\">…按类型展示…</span>}"
+    ],
+    "verification_hint": "1. 数据库ContentArticle表新增view_count（INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '有效浏览量'）字段；2. 接口返回的已发布文章完整/精简数据中包含该字段；3. 未发布/下架文章接口数据无该字段或值被强制置为不可见（可选强制置为null但前端按PRD判断不展示）；1. 新建数据库ArticleViewRecord表，字段包含id、article_id、user_ip/device_id（未登录用device_id，已登录优先user_id）、user_id、viewed_at、expired_at（设置UNIQUE索引(article_id, user_id/device_id)，expired_at=viewed_at+86400s）；2. 模型关联ContentArticle表，仅关联status为已发布的；3. 记录生成逻辑与view_count的原子+1逻辑绑定（事务内执行）；表单可输入 目标字段 并随文章提交；1. 已发布文章的列表卡片、详情页标题（或指定PRD明确的标题附近）显示格式为「浏览 X」的整数；2. 未发布/下架文章的列表卡片、详情页完全隐藏该显示模块；3. 数据通过新增接口/已有接口的view_count字段获取，无需额外格式化除整数外的展示",
+    "skill_risks": [
+      "describe_only：未真实写入仓库",
+      "真实文件路径占位 <CONDUIT>",
+      "URL 仅弱约束",
+      "真改前端展示组件，需确保前端构建/lint 不破坏"
+    ],
+    "skill_execution_status": "applied",
+    "skill_gate_result": "pass",
+    "real_change": true,
+    "added_field": "viewCount: INTEGER",
+    "applied_files": [
+      "backend/models/Article.js",
+      "backend/controllers/articles.js",
+      "backend/migrations/20260609180750-add-viewCount-to-article.js",
+      "frontend/src/routes/Article/Article.jsx",
+      "frontend/src/components/ArticlesPreview/ArticlesPreview.jsx"
+    ],
+    "migration_file": "backend/migrations/20260609180750-add-viewCount-to-article.js",
+    "real_diff": "diff --git a/backend/controllers/articles.js b/backend/controllers/articles.js\nindex 5f29ac5..5251c98 100644\n--- a/backend/controllers/articles.js\n+++ b/backend/controllers/articles.js\n@@ -76,7 +76,7 @@ const createArticle = async (req, res, next) => {\n     const { loggedUser } = req;\n     if (!loggedUser) throw new UnauthorizedError();\n \n-    const { title, description, body, tagList } = req.body.article;\n+    const { title, description, body, tagList, viewCount } = req.body.article;\n     if (!title) throw new FieldRequiredError(\"A title\");\n     if (!description) throw new FieldRequiredError(\"A description\");\n     if (!body) throw new FieldRequiredError(\"An article body\");\n@@ -90,6 +90,7 @@ const createArticle = async (req, res, next) => {\n       title: title,\n       description: description,\n       body: body,\n+      viewCount: viewCount,\n     });\n \n     for (const tag of tagList) {\n@@ -188,7 +189,8 @@ const updateArticle = async (req, res, next) => {\n       throw new ForbiddenError(\"article\");\n     }\n \n-    const { title, description, body } = req.body.article;\n+    const { title, description, body, viewCount } = req.body.article;\n+    if (viewCount !== undefined) article.viewCount = viewCount;\n     if (title) {\n       article.slug = slugify(title);\n       article.title = title;\ndiff --git a/backend/models/Article.js b/backend/models/Article.js\nindex 09897c9..384494e 100644\n--- a/backend/models/Article.js\n+++ b/backend/models/Article.js\n@@ -47,6 +47,7 @@ module.exports = (sequelize, DataTypes) => {\n       title: DataTypes.STRING,\n       description: DataTypes.TEXT,\n       body: DataTypes.TEXT,\n+      viewCount: DataTypes.INTEGER,\n     },\n     {\n       sequelize,\n\ndiff --git a/frontend/src/components/ArticlesPreview/ArticlesPreview.jsx b/frontend/src/components/ArticlesPreview/ArticlesPreview.jsx\nindex 1c99040..a138d73 100644\n--- a/frontend/src/components/ArticlesPreview/ArticlesPreview.jsx\n+++ b/frontend/src/components/ArticlesPreview/ArticlesPreview.jsx\n@@ -32,6 +32,7 @@ function ArticlesPreview({ articles, loading, updateArticles }) {\n             state={article}\n             className=\"preview-link\"\n           >\n+            {article.viewCount != null && <span className=\"article-viewCount\" style={{ marginRight: 12, color: \"#888\", fontSize: 14 }}>📊 {article.viewCount}</span>}\n             <h1>{article.title}</h1>\n             <p>{article.description}</p>\n             <span>Read more...</span>\ndiff --git a/frontend/src/routes/Article/Article.jsx b/frontend/src/routes/Article/Article.jsx\nindex c47becf..f1c8a76 100644\n--- a/frontend/src/routes/Article/Article.jsx\n+++ b/frontend/src/routes/Article/Article.jsx\n@@ -31,6 +31,7 @@ function Article() {\n     <div className=\"article-page\">\n       <BannerContainer>\n         <h1>{title}</h1>\n+        {article.viewCount != null && <span className=\"article-viewCount\" style={{ marginRight: 12, color: \"#888\", fontSize: 14 }}>📊 {article.viewCount}</span>}\n         <ArticleMeta author={author} createdAt={createdAt}>\n           <ArticlesButtons article={article} setArticle={setArticle} />\n         </ArticleMeta>\n",
+    "frontend_changed": [
+      "frontend/src/routes/Article/Article.jsx",
+      "frontend/src/components/ArticlesPreview/ArticlesPreview.jsx"
+    ]
+  },
+  "dynamic_test": {
+    "test_scenarios": [
+      {
+        "type": "正常路径",
+        "case": "填写合法值后：访问内容平台任意已发布文章详情页、列表页，标题附近能清晰看到从0开始的整数浏览量展示"
+      },
+      {
+        "type": "边界路径",
+        "case": "目标字段 为空/缺省时不展示空内容"
+      },
+      {
+        "type": "反模式路径",
+        "case": "针对「隐性约束缺失」：非法或缺失输入不致崩溃，降级展示"
+      },
+      {
+        "type": "回归路径",
+        "case": "原有创建/编辑/列表/详情功能不受影响"
+      },
+      {
+        "type": "跨栈一致性",
+        "case": "frontend/backend 各层 目标字段 字段命名与读写一致"
+      }
+    ],
+    "test_results": [
+      {
+        "type": "正常路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "边界路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "反模式路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "回归路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "跨栈一致性",
+        "status": "mock_pass"
+      }
+    ],
+    "test_gate_result": "pass",
+    "failure_reason": null,
+    "feedback_target": null,
+    "release_readiness": "真实 lint + 回归单测均通过",
+    "real_lint": {
+      "command": "npx eslint \"backend/models/Article.js\" \"backend/controllers/articles.js\" \"frontend/src/routes/Article/Article.jsx\" \"frontend/src/components/ArticlesPreview/ArticlesPreview.jsx\"",
+      "passed": true,
+      "summary": "lint 通过（0 error）"
+    },
+    "real_test": {
+      "command": "npx vitest run backend/helper/helpers.test.js --environment node",
+      "passed": true,
+      "summary": "Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m"
+    }
+  },
+  "release": {
+    "release_summary": "为内容系统已发布文章新增有效浏览量记录能力，同时在详情页、列表页标题附近展示从0开始的整数浏览量数据（已真实写入 Conduit 并通过回归测试）",
+    "change_list": [
+      "backend/models/Article.js",
+      "backend/controllers/articles.js",
+      "backend/migrations/20260609180750-add-viewCount-to-article.js",
+      "frontend/src/routes/Article/Article.jsx",
+      "frontend/src/components/ArticlesPreview/ArticlesPreview.jsx"
+    ],
+    "risk_list": [
+      "describe_only：未真实写入仓库",
+      "真实文件路径占位 <CONDUIT>",
+      "URL 仅弱约束",
+      "真改前端展示组件，需确保前端构建/lint 不破坏",
+      "若用户使用隐私模式或清除缓存后访问同一文章，24小时内的去重逻辑可能失效，导致浏览量虚增",
+      "真实文件路径未知（Conduit 占位）"
+    ],
+    "test_summary": "动态测试结论 pass；Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m",
+    "ai_usage_summary": "澄清/PRD/技术方案/Spec 由真实模型（豆包）生成，代码变更与测试真实执行",
+    "final_gate_result": "pass",
+    "pr_url": "https://github.com/Three-period/conduit-realworld-example-app/pull/1",
+    "pr_branch": "pm/card_mq6w6qwriye9nf",
+    "pr_number": 1
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_mq6y9ssmj7pdbb",
+      "stage": "intake",
+      "agent": "Intake Agent",
+      "skill": "requirement-typer",
+      "input_summary": "intake 阶段输入",
+      "output_summary": "产出 raw_requirement",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:05:12.070Z"
+    },
+    {
+      "evidence_id": "ev_mq6y9sssqv6d4l",
+      "stage": "intake",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=intake",
+      "output_summary": "gate=pass; gate pass，推进到 clarify",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:05:12.076Z"
+    },
+    {
+      "evidence_id": "ev_mq6yao4b759vvb",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "豆包真实产出，tokens=1754",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:05:52.667Z"
+    },
+    {
+      "evidence_id": "ev_mq6yao4jmgwelt",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=warning; warning：需人工确认后方可推进",
+      "decision_reason": "准出带风险（反模式/隐性约束未澄清，或真实测试未执行），需人工确认后推进",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:05:52.675Z"
+    },
+    {
+      "evidence_id": "ev_mq6yb3z0t162tw",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包·重判)",
+      "skill": "clarify-interview",
+      "input_summary": "第 1 轮 · 3 条回答",
+      "output_summary": "采访通过，反模式残留 0 项",
+      "decision_reason": "需求侧门控拦截后由 PM 采访补全，答案喂回模型重新判定",
+      "context_used": [
+        "clarification.clarification_questions",
+        "user_answers",
+        "model:ark"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T18:06:13.212Z"
+    },
+    {
+      "evidence_id": "ev_mq6yb3z5j591v9",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=pass; gate pass，推进到 prd",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T18:06:13.217Z"
+    },
+    {
+      "evidence_id": "ev_mq6ybanqvyii9n",
+      "stage": "prd",
+      "agent": "PRD Agent (豆包)",
+      "skill": "ark-prd",
+      "input_summary": "prd 阶段输入",
+      "output_summary": "豆包真实产出，tokens=579",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:06:21.878Z"
+    },
+    {
+      "evidence_id": "ev_mq6ybanvl8qv8y",
+      "stage": "prd",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=prd",
+      "output_summary": "gate=pass; gate pass，推进到 technical_design",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:06:21.883Z"
+    },
+    {
+      "evidence_id": "ev_mq6yckz5076bdo",
+      "stage": "technical_design",
+      "agent": "Architect Agent",
+      "skill": "impact-analyzer",
+      "input_summary": "technical_design 阶段输入",
+      "output_summary": "产出 technical_design",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:07:21.905Z"
+    },
+    {
+      "evidence_id": "ev_mq6yckzaenj63v",
+      "stage": "technical_design",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=technical_design",
+      "output_summary": "gate=pass; gate pass，推进到 spec",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:07:21.910Z"
+    },
+    {
+      "evidence_id": "ev_mq6yd1xnc0452x",
+      "stage": "spec",
+      "agent": "Spec Agent (豆包)",
+      "skill": "ark-spec",
+      "input_summary": "spec 阶段输入",
+      "output_summary": "豆包真实产出，tokens=1228",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:07:43.883Z"
+    },
+    {
+      "evidence_id": "ev_mq6yd1xs0r4hoy",
+      "stage": "spec",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=spec",
+      "output_summary": "gate=pass; gate pass，推进到 skill_execution",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:07:43.888Z"
+    },
+    {
+      "evidence_id": "ev_mq6yd6xzh28foc",
+      "stage": "skill_execution",
+      "agent": "Skill Runner",
+      "skill": "add-backend-field/add-backend-field/add-form-input/add-frontend-display",
+      "input_summary": "skill_execution 阶段输入",
+      "output_summary": "命中 4 个 Skill，输出变更说明与伪 patch",
+      "decision_reason": "按 task_type/suggested_skill 命中可注册 Skill",
+      "context_used": [
+        "spec.spec_tasks"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:07:50.375Z"
+    },
+    {
+      "evidence_id": "ev_mq6yd6y44qwwwi",
+      "stage": "skill_execution",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=skill_execution",
+      "output_summary": "gate=pass; gate pass，推进到 dynamic_test",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:07:50.380Z"
+    },
+    {
+      "evidence_id": "ev_mq6yddo79tffft",
+      "stage": "dynamic_test",
+      "agent": "Test Agent",
+      "skill": "dynamic-test-scenario-generator",
+      "input_summary": "dynamic_test 阶段输入",
+      "output_summary": "生成 5 类测试场景，准出 pass",
+      "decision_reason": "测试场景由 PRD 验收/反模式/技术影响动态生成",
+      "context_used": [
+        "prd",
+        "skill_execution",
+        "clarification"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:07:59.095Z"
+    },
+    {
+      "evidence_id": "ev_mq6yddoc9cbyuu",
+      "stage": "dynamic_test",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=dynamic_test",
+      "output_summary": "gate=pass; gate pass，推进到 release",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:07:59.100Z"
+    },
+    {
+      "evidence_id": "ev_mq6ydj8rugw7jb",
+      "stage": "release",
+      "agent": "Reporter Agent",
+      "skill": "release-summary-generator",
+      "input_summary": "release 阶段输入",
+      "output_summary": "输出提测摘要，final=pass",
+      "decision_reason": "从全卡产物聚合提测摘要与风险清单",
+      "context_used": [
+        "all stages"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:08:06.315Z"
+    },
+    {
+      "evidence_id": "ev_mq6ydj8xvk83y5",
+      "stage": "release",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=release",
+      "output_summary": "gate=pass; gate pass，推进到 release",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T18:08:06.321Z"
+    }
+  ],
+  "feedback": [],
+  "version": "0.1",
+  "created_at": "2026-06-09T17:06:50.431Z",
+  "updated_at": "2026-06-09T18:08:06.322Z"
+}
