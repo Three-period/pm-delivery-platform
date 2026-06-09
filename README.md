@@ -1,6 +1,41 @@
-# PM 需求交付台 MVP
+# PM 需求交付台 · PM Delivery Platform
 
-需求交付卡 + Gate 门控 + Evidence 证据链。首条 Demo：coverImage。
+> 把一句模糊的产品需求，**有门控、有证据、可追溯地**交付成一个真实的代码改动与 Pull Request。
+
+PM 需求交付台不是聊天机器人，也不是「丢一句话生成一坨代码」的工具。它把 PM 的需求交付过程建模成一条**带准入/准出门控的主链路**，每个阶段都有 AI 产物、有 Gate 拦截、有 Evidence 留痕，最终把通过门控的需求落成对目标仓库的真实变更并开出 PR。
+
+---
+
+## 核心理念
+
+| | 出彩点 | 说明 |
+| --- | --- | --- |
+| 主 | **需求交付卡 + Gate 门控 + Evidence 证据链** | 需求是一张贯穿全链路的「交付卡」；每个阶段进出都过 Gate（pass / warning / fail / blocked）；每个动作写一条 Evidence，全程可回放 |
+| 副 | **反模式识别 + 动态测试准出** | 澄清阶段由模型现场识别需求反模式（隐性约束缺失、范围漂移等）并拦截追问；准出前按上游产物动态生成测试场景，真跑回归测试才放行 |
+
+设计原则：**门控真生效**——有反模式 / 完整度不足 / 测试未过 → 停在 `waiting_user` 等人工确认，不自动放行。
+
+---
+
+## 端到端链路
+
+一句模糊需求经过 8 个阶段，逐级收敛为可交付的代码变更：
+
+```
+intake → clarify → prd → technical_design → spec → skill_execution → dynamic_test → release
+ 录入     需求澄清   PRD    技术方案/架构    任务拆解   工程变更        动态测试准出    交付/开PR
+         ▲多轮采访  ▲活文档                          ▲真改目标仓库   ▲真跑回归测试   ▲真开 GitHub PR
+         └────────── clarify / prd / technical_design / spec 由真实豆包模型现场生成 ──────────┘
+```
+
+- **需求澄清（多轮采访闭环）**：模型识别反模式 → 拦截并生成待澄清问题 → PM 逐条作答 → 答案喂回模型重判 → 真消除才放行，否则继续追问（最多 3 轮防死循环）。
+- **真改目标仓库**：以 [Conduit / RealWorld](https://github.com/gothinkster/realworld) 为 Demo 目标仓库，对「给文章加字段 / 加展示」类需求做参数化的确定性补丁，真改模型 + 控制器 + 迁移 + 前端详情/列表，产出真实 git diff。
+- **动态测试准出**：对真实变更跑 vitest 回归 + ESLint，失败则 Gate 拦下不予准出。
+- **真开 PR**：变更建分支、commit、push 到 fork 并经 GitHub API 开 PR，PR 链接回写到需求交付卡。
+
+> 已实测「给文章加浏览量」从模糊需求一路跑到开出干净的真实 PR。
+
+---
 
 ## 技术栈
 
@@ -8,81 +43,105 @@
 | --- | --- |
 | 前端 | React 18 + Vite（JavaScript） |
 | 后端 | Node.js + Express（ESM） |
-| 持久化 | 本地 JSON（`data/`） |
+| 持久化 | 本地 JSON（`data/`，零外部数据库依赖） |
 | 包管理 | pnpm workspace 单仓 |
-| 模型 | 豆包 doubao-seed-2.0-code（火山方舟 Ark），clarify 阶段真实接入，key 在 `backend/.env`，失败回退 Mock |
-| Demo 目标仓库 | `sandbox-repo`（Conduit，真实 React + Express + SQLite），coverImage 确定性补丁真改 |
+| 模型 | 火山方舟 Ark · 豆包 `doubao-seed-2.0-code`（未配置 key 时自动回退 Mock，可零配置启动） |
+| Demo 目标仓库 | Conduit（React + Express + SQLite），单独配置，不随本仓库分发 |
 
-## 目录
+---
 
-```
-pm-delivery-platform/
-├── backend/      Express 服务（API）
-├── frontend/     React + Vite 工作台
-└── data/         本地 JSON 持久化（cards/runs/mocks/skill-registry）
-```
+## 快速开始
 
-## 启动
-
-前置：Node.js ≥ 18、pnpm。
+前置：Node.js ≥ 18、[pnpm](https://pnpm.io/)。
 
 ```bash
-# 在 pm-delivery-platform/ 下
 pnpm install
 
 # 同时起前后端
 pnpm dev
+#   后端 http://localhost:4000
+#   前端 http://localhost:5173
 
 # 或分开起
-pnpm dev:backend   # http://localhost:4000
-pnpm dev:frontend  # http://localhost:5173
+pnpm dev:backend
+pnpm dev:frontend
 ```
 
-## 验证（T0）
+打开 http://localhost:5173 ，在工作台输入任意需求并逐阶段推进；或点「重置并自动跑完」看默认 Demo 一键从录入跑到准出。
 
-- 后端：`curl http://localhost:4000/api/health` 返回 `{"status":"ok",...}`
-- 前端：打开 http://localhost:5173 ，页面"后端联通自检"区显示 health JSON。
+**无需任何密钥即可启动**：未配置模型 key 时，澄清/PRD/技术方案/Spec 由内置 Mock Agent 承接，链路与门控照常演示。
 
-## 进度
+### 配置真实模型 / 真开 PR（可选）
 
-### MVP 骨架（T0–T8 已完成）
+复制 `backend/.env.example` 为 `backend/.env` 并按需填写：
 
-- [x] T0 工程初始化（前后端可启动 + health check）
-- [x] T1 数据模型与本地 JSON 存储
-- [x] T2 Orchestrator 与 Gate Engine
-- [x] T3 Mock coverImage 链路
-- [x] T4 Skill Registry 与 Skill Runner（动态扫描自动注册）
-- [x] T5 Evidence Logger
-- [x] T6 前端三栏工作台
-- [x] T7 动态测试准出（Skill 动态生成场景）
-- [x] T8 提测摘要（Reporter 聚合）
+```ini
+# 火山方舟 Ark（豆包）——配置后 clarify/prd/technical_design/spec 走真实模型
+ARK_API_KEY=你的_key
+ARK_MODEL=你的_endpoint_id
 
-### 真实化增强（已完成）
+# GitHub——配置后 release 阶段对目标仓库真开 PR（可留空，仅本地演示则无需）
+# GITHUB_TOKEN / GITHUB_OWNER / GITHUB_REPO / GITHUB_BASE_BRANCH
+```
 
-- [x] A 真实接入 Conduit：`sandbox-repo` 真读写 + git diff，coverImage 确定性补丁真改 Article 模型/控制器/迁移，真跑 vitest 6/6 通过，`real_change`/`real_test` → final pass
-- [x] B 全栈真实运行：SQLite 起 Conduit 后端（3001）持久化 coverImage，前端补丁（编辑器输入 + 详情/列表展示）编译通过，前端 3000 代理 3001 跑通
-- [x] 真实模型接入：Model Adapter（Ark）+ Clarify Agent，clarify 阶段调真实 doubao-seed-2.0-code，澄清深度 + 反模式现场识别，token 记录，失败回退 Mock 兜底
-- [x] 出彩点强化：旗舰反模式真实化（coverImage 澄清走真实模型）；人工确认点显性化（`waiting_user` → 确认通过 / 退回）
+> `.env` 已被 `.gitignore`，**永不入库**；仓库只提供占位模板 `.env.example`。
 
-MVP 骨架与真实化增强均已完成。详见 `../3-spec/4-tasks/current.md` 与 `../task.md`。
+---
 
-## 演示
+## 目录结构
 
-1. `pnpm dev` 起前后端，打开 http://localhost:5173
-2. 点「重置并自动跑完」→ coverImage 从 intake 一键推进到 release_ready
-3. 中栏看需求交付卡各阶段产物，右栏看 Gate / 上下文包 / 动态测试 / 证据链
+```
+pm-delivery-platform/
+├── backend/                 Express 服务
+│   └── src/
+│       ├── routes/          cards / runs / gates / evidence / skills API
+│       ├── services/        orchestrator（状态机）+ gate（门控引擎）
+│       ├── agents/          clarify / stage-agents（真模型）+ mock-agents（回退）
+│       ├── skills/          可动态扫描注册的工程 Skill（加字段/表单/展示/测试场景）
+│       ├── conduit/         对目标仓库的真实变更器（field / frontend-display / lint / test）
+│       └── adapters/        model（Ark）/ git-pr（GitHub）适配器
+├── frontend/                React + Vite 三栏工作台
+│   └── src/components/       StageStepper / 交付卡 / Gate / Evidence / 采访 / 联动面板
+└── data/                    本地 JSON 持久化（cards / runs / mocks / skill-registry）
+```
+
+---
+
+## 产品形态
+
+三栏式 PM 需求交付工作台：
+
+- **左栏**：主链路阶段进度，逐步打勾、停下点显示 ⏸ / !，走过的段落着色。
+- **中栏**：需求交付卡全字段——各阶段 AI 产物（澄清结论、PRD、技术方案、Spec、变更摘要）。
+- **右栏**：Gate 判定 / 上下文包 / 动态测试结果 / Evidence 证据时间线 / 目标仓库联动（真实 diff + PR 入口）。
+
+可扩展的 Skill：`skills/` 下的 `*.skill.js` 被 Skill Runner 自动扫描注册，新增 Skill 无需改主干——这正是「不改主干即扩展能力」的体现。
+
+---
 
 ## 自检（无需浏览器）
 
 ```bash
 # 后端语法
 node --check backend/src/server.js
+
 # 前端组件 SSR 冒烟（渲染所有面板，捕捉运行时错误）
 cd frontend && node scripts/run-smoke.mjs
 ```
 
-## 待后补（用户另行处理）
+---
 
-- 扩大真实模型接入范围：当前仅 clarify 阶段走真实豆包，其余阶段仍由 Mock Agent 承接（替换点：`backend/src/agents/mock-agents.js` 的 `produce()`）
-- 扩大真实代码变更范围：当前仅 coverImage 走确定性补丁真改 `sandbox-repo`，其他需求仍为 describe_only / pseudo_patch
-- 接入除 coverImage 外更多 Demo 需求的真实 lint/test 命令
+## 路线图
+
+- [x] MVP 骨架：交付卡 / Orchestrator + Gate / Skill Registry / Evidence / 三栏工作台 / 动态测试 / 提测摘要
+- [x] 真实模型接入：clarify / prd / technical_design / spec 由豆包现场生成，失败回退 Mock
+- [x] 真改真测：加字段类需求参数化真改目标仓库 + 真跑 vitest 回归 + ESLint
+- [x] 真开 PR：建分支 / commit / push / GitHub API 开 PR，链接回写交付卡
+- [ ] 扩展真实变更类型（如「新增 CRUD 接口」）
+- [ ] 更多阶段接真模型 + 多模型抽象（LLMClient）
+
+---
+
+## 说明
+
+本项目为 AI 全栈方向的参赛作品，聚焦**产品架构与需求交付方法论**，而非通用代码生成。Demo 目标仓库（Conduit）需单独准备并通过 `.env` 指向，不随本仓库分发。
