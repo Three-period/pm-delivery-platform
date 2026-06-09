@@ -214,3 +214,28 @@ h3 { font-size: 14px; margin: 0 0 12px; display: flex; align-items: center; gap:
 }
 .diff-box { margin-top: 10px; }
 .diff-box summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: 13px; }
+
+/* 使用引导弹窗：覆盖全屏的居中模态（此前无样式导致挤在页面顶部） */
+.guide-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 30, 50, 0.45);
+}
+.guide-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+.guide-step { color: var(--muted); font-size: 12px; font-weight: 600; }
+.guide-card h2 { margin: 8px 0 10px; font-size: 18px; }
+.guide-card p { margin: 0; color: var(--text); line-height: 1.6; }
+.guide-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
