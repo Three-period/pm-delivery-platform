@@ -1,0 +1,136 @@
+{
+  "card_id": "card_mq5vn32bca6hco",
+  "run_id": "run_mq5vn32ckl87d3",
+  "title": "文章草稿功能",
+  "mock_key": null,
+  "current_stage": "prd",
+  "stage_status": "in_progress",
+  "overall_status": "active",
+  "raw_requirement": {
+    "source_text": "我想让文章支持保存草稿，写一半可以存着以后再发",
+    "requirement_type": "通用需求（Mock 模板）",
+    "intake_quality": "待澄清",
+    "intake_gate_result": "pass"
+  },
+  "clarification": {
+    "core_goal": "实现内容创作者在平台创作可发布文章时，能够安全持久化未完成的纯文本（默认）内容，支持随时中断后继续编辑、完成发布",
+    "target_user": "具备平台内容创作权限的角色（含普通用户、运营、自媒体人等）",
+    "usage_scenario": [
+      "1. 创作者在网页端/移动端编辑文章，突然有事需立即中断，点击保存草稿后内容安全存储",
+      "2. 创作者重新登录平台或同一设备恢复创作入口，找到历史未发布草稿继续编辑",
+      "3. 创作者完成编辑后，可选择发布或再次保存"
+    ],
+    "in_scope": [
+      "1. 支持纯文本草稿的安全持久化存储",
+      "2. 支持从平台创作入口查看、编辑历史未发布草稿",
+      "3. 支持在编辑界面操作后主动保存草稿",
+      "4. 支持保存草稿后直接退出创作界面无内容丢失"
+    ],
+    "out_of_scope": [
+      "1. 草稿的多人协同编辑",
+      "2. 草稿的图片、视频、音频、复杂排版组件等全链路多媒体存储",
+      "3. 草稿的定时发布",
+      "4. 草稿的回收站/彻底删除",
+      "5. 草稿的自动保存",
+      "6. 多版本草稿管理",
+      "7. 草稿的搜索筛选"
+    ],
+    "constraints": [
+      "默认遵循平台已有的发布入口/创作入口的交互框架"
+    ],
+    "acceptance_direction": "1. 主动点击「保存草稿」后，未完成纯文本内容无丢失；2. 重新登录/恢复入口后，能找到并编辑历史草稿；3. 草稿编辑完成后能正常发布为正式文章",
+    "clarification_questions": [
+      "草稿是存储在云端同步多设备，还是仅本地存储？",
+      "同一篇内容多次主动保存草稿，是覆盖单版本还是生成多版本？",
+      "草稿是否需要限制数量或单篇大小？"
+    ],
+    "anti_patterns": [
+      "隐性假设「主动保存的草稿默认不丢失」（未明确数据容灾能力）",
+      "隐性假设「同一创作主体的草稿默认在同一入口展示」（未明确草稿权限与展示范围）",
+      "未提自动保存，可能造成用户后续默认期待的反冲突风险"
+    ],
+    "completeness_level": "基本充分",
+    "clarify_gate_result": "pass",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 1099,
+      "prompt_tokens": 155,
+      "total_tokens": 1254,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 645
+      }
+    },
+    "_source": "ark-model"
+  },
+  "prd": {},
+  "technical_design": {},
+  "spec": {},
+  "skill_execution": {},
+  "dynamic_test": {},
+  "release": {},
+  "evidence": [
+    {
+      "evidence_id": "ev_mq5vn33ufm5719",
+      "stage": "intake",
+      "agent": "Intake Agent",
+      "skill": "requirement-typer",
+      "input_summary": "intake 阶段输入",
+      "output_summary": "产出 raw_requirement",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T00:03:46.938Z"
+    },
+    {
+      "evidence_id": "ev_mq5vn341tv03zt",
+      "stage": "intake",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=intake",
+      "output_summary": "gate=pass; gate pass，推进到 clarify",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T00:03:46.945Z"
+    },
+    {
+      "evidence_id": "ev_mq5vnsd7znkzi6",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "豆包真实澄清，tokens=1254",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T00:04:19.675Z"
+    },
+    {
+      "evidence_id": "ev_mq5vnsdcbzctmf",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=pass; gate pass，推进到 prd",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T00:04:19.680Z"
+    }
+  ],
+  "feedback": [],
+  "version": "0.1",
+  "created_at": "2026-06-09T00:03:46.891Z",
+  "updated_at": "2026-06-09T00:04:19.681Z"
+}

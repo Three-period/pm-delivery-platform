@@ -1,0 +1,170 @@
+{
+  "mock_key": "coverImage",
+  "stages": {
+    "intake": {
+      "requirement_type": "新增字段 + 表单输入 + 前端展示",
+      "intake_quality": "基本充分",
+      "intake_gate_result": "pass"
+    },
+    "clarify": {
+      "completeness_level": "基本充分",
+      "target_user": "发文章用户、读者",
+      "core_goal": "文章支持封面图的输入与展示",
+      "usage_scenario": "发布/编辑文章时填写封面图链接，列表页与详情页展示",
+      "in_scope": ["新建/编辑文章填写封面图 URL", "列表卡片展示", "详情页展示"],
+      "out_of_scope": ["图片上传", "封面图裁剪", "强制 URL 格式校验"],
+      "constraints": ["非必填", "老文章无值时不展示空图", "仅做简单 URL 输入"],
+      "acceptance_direction": "填写后列表与详情页展示；无值时不展示空图",
+      "clarification_questions": [
+        "封面图是否必填？",
+        "图片链接是否需要 URL 校验？",
+        "老文章没有封面图时是否隐藏该区域？"
+      ],
+      "user_answers": ["非必填", "只做简单 URL 输入，不强制校验", "老文章无值时不展示"],
+      "anti_patterns": ["隐性约束缺失：未说明老数据与必填性"],
+      "clarify_gate_result": "pass"
+    },
+    "prd": {
+      "prd_mode": "变更已有 PRD",
+      "prd_id": "PRD-ARTICLE",
+      "prd_version": "1.1",
+      "prd_changed_sections": ["文章模型", "文章编辑器", "文章列表", "文章详情"],
+      "prd_summary": "为文章增加非必填封面图字段 coverImage，支持在编辑器输入 URL，并在列表页与详情页展示",
+      "prd_rules": [
+        "coverImage 非必填",
+        "有值时列表卡片与详情页展示封面图",
+        "无值时不展示空图占位"
+      ],
+      "prd_acceptance": [
+        "填写 coverImage 后列表和详情页展示",
+        "无 coverImage 时不展示空图",
+        "老文章不受影响"
+      ],
+      "prd_risks": ["URL 合法性仅前端弱约束", "未做图片可达性校验"],
+      "prd_gate_result": "pass"
+    },
+    "technical_design": {
+      "technical_layers": ["data", "backend", "frontend", "test"],
+      "candidate_modules": ["Article 模型", "文章创建/编辑接口", "文章编辑器表单", "文章列表卡片", "文章详情页"],
+      "candidate_files": [
+        "<CONDUIT>/server/models/Article.js",
+        "<CONDUIT>/server/routes/articles.js",
+        "<CONDUIT>/client/src/pages/Editor.jsx",
+        "<CONDUIT>/client/src/components/ArticlePreview.jsx",
+        "<CONDUIT>/client/src/pages/Article.jsx"
+      ],
+      "technical_path": "Article 增 coverImage 字段 -> 创建/编辑接口透传 -> 编辑器表单输入 -> 列表卡片与详情页条件渲染",
+      "required_context": ["C0 需求包", "C1 架构包", "C2 模块包", "C3 证据包"],
+      "matched_skills": ["add-backend-field", "add-form-input", "add-frontend-display"],
+      "technical_risks": ["真实文件路径未知（Conduit 占位）", "前后端字段命名需一致"],
+      "context_packages": {
+        "C0": "需求包：coverImage 澄清结论与 PRD 验收",
+        "C1": "架构包：Conduit monorepo 前后端分层",
+        "C2": "模块包：Article 模型 / 文章接口 / 编辑器 / 列表 / 详情",
+        "C3": "证据包：历史相似字段新增方案"
+      },
+      "context_included": ["Article 模型", "文章接口", "编辑器表单", "列表卡片", "详情页"],
+      "context_excluded": ["评论模块", "标签模块", "用户关注模块"],
+      "technical_gate_result": "warning"
+    },
+    "spec": {
+      "spec_tasks": [
+        {
+          "task_id": "T01",
+          "task_type": "backend-field",
+          "target_layer": "backend",
+          "target_module": "Article model",
+          "suggested_skill": "add-backend-field",
+          "verification": "Article 响应包含 coverImage"
+        },
+        {
+          "task_id": "T02",
+          "task_type": "form-input",
+          "target_layer": "frontend",
+          "target_module": "Editor 表单",
+          "suggested_skill": "add-form-input",
+          "verification": "编辑器可输入 coverImage URL 并提交"
+        },
+        {
+          "task_id": "T03",
+          "task_type": "frontend-display",
+          "target_layer": "frontend",
+          "target_module": "文章列表卡片",
+          "suggested_skill": "add-frontend-display",
+          "verification": "列表卡片在有值时展示封面图"
+        },
+        {
+          "task_id": "T04",
+          "task_type": "frontend-display",
+          "target_layer": "frontend",
+          "target_module": "文章详情页",
+          "suggested_skill": "add-frontend-display",
+          "verification": "详情页在有值时展示封面图"
+        },
+        {
+          "task_id": "T05",
+          "task_type": "dynamic-test",
+          "target_layer": "test",
+          "target_module": "coverImage 测试场景",
+          "suggested_skill": "dynamic-test-scenario-generator",
+          "verification": "生成正常/边界/反模式/回归/跨栈一致性场景"
+        }
+      ],
+      "task_dependencies": [],
+      "spec_gate_result": "pass"
+    },
+    "skill_execution": {
+      "matched_engineering_skills": ["add-backend-field", "add-form-input", "add-frontend-display"],
+      "skill_execution_status": "warning",
+      "target_files": ["<CONDUIT 占位，待真实路径>"],
+      "code_change_summary": "Article 模型新增 coverImage(STRING, 可空)；创建/编辑接口透传该字段；编辑器表单新增 URL 输入；列表卡片与详情页条件渲染封面图",
+      "pseudo_patch": [
+        "Article.js: + coverImage: { type: DataTypes.STRING, allowNull: true }",
+        "articles.js: 创建/更新时读取 req.body.article.coverImage 并保存",
+        "Editor.jsx: + <input name=coverImage placeholder=封面图链接 />",
+        "ArticlePreview.jsx: + {article.coverImage && <img src={article.coverImage} />}",
+        "Article.jsx: + {article.coverImage && <img class=cover src={article.coverImage} />}"
+      ],
+      "verification_hint": "校验创建文章响应含 coverImage；前端有值渲染、无值不渲染",
+      "skill_risks": ["describe_only：未真实写入 Conduit", "真实文件路径占位"],
+      "skill_gate_result": "warning"
+    },
+    "dynamic_test": {
+      "test_scenarios": [
+        { "type": "正常路径", "case": "填写合法 URL，列表与详情页展示封面图" },
+        { "type": "边界路径", "case": "coverImage 为空，前端不展示空图占位" },
+        { "type": "反模式路径", "case": "非法/超长 URL，前端不崩溃（弱约束下降级展示）" },
+        { "type": "回归路径", "case": "原有文章创建/编辑/列表/详情功能不受影响" },
+        { "type": "跨栈一致性", "case": "后端返回字段名 coverImage 与前端读取一致" }
+      ],
+      "test_results": [
+        { "type": "正常路径", "status": "mock_pass" },
+        { "type": "边界路径", "status": "mock_pass" },
+        { "type": "反模式路径", "status": "mock_pass" },
+        { "type": "回归路径", "status": "mock_pass" },
+        { "type": "跨栈一致性", "status": "mock_pass" }
+      ],
+      "test_gate_result": "warning",
+      "failure_reason": null,
+      "feedback_target": null,
+      "release_readiness": "warning：Mock 通过，真实 lint/test 待执行后转 pass"
+    },
+    "release": {
+      "release_summary": "为 Article 增加 coverImage 字段，并在编辑器、列表页、详情页完成展示链路（describe_only + pseudo_patch）",
+      "change_list": [
+        "Article 模型新增 coverImage",
+        "文章创建/编辑接口透传 coverImage",
+        "编辑器表单新增封面图输入",
+        "列表卡片与详情页条件展示封面图"
+      ],
+      "risk_list": [
+        "未真实写入 Conduit（describe_only）",
+        "真实 lint/test 未执行",
+        "URL 仅弱约束"
+      ],
+      "test_summary": "5 类测试场景 Mock 通过；真实测试待补",
+      "ai_usage_summary": "全流程由 Mock Agent 产出，未调用真实模型",
+      "final_gate_result": "warning"
+    }
+  }
+}

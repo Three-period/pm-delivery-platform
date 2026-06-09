@@ -1,0 +1,669 @@
+{
+  "card_id": "card_cover_image_001",
+  "run_id": "run_cover_image_001",
+  "title": "Article supports coverImage",
+  "mock_key": "coverImage",
+  "current_stage": "clarify",
+  "stage_status": "waiting_user",
+  "overall_status": "release_ready",
+  "raw_requirement": {
+    "source_text": "我希望文章支持封面图",
+    "requirement_type": "新增字段 + 表单输入 + 前端展示",
+    "intake_quality": "基本充分",
+    "intake_gate_result": "pass"
+  },
+  "clarification": {
+    "completeness_level": "基本充分",
+    "target_user": [
+      "文章发布者（编辑、专栏作者等）"
+    ],
+    "core_goal": "通过可视化封面提升文章吸引力、点击率，丰富列表/详情页展示维度",
+    "usage_scenario": [
+      "1. 创作者在发布/编辑文章时上传/选择系统库封面图",
+      "2. 文章列表页、详情页顶部正确展示封面图"
+    ],
+    "in_scope": [
+      "1. 新建/编辑文章时添加、更换、删除封面图功能",
+      "2. 系统提供默认封面图推荐/兜底机制",
+      "3. 文章列表页适配固定/通用比例的封面展示",
+      "4. 文章详情页顶部封面展示功能"
+    ],
+    "out_of_scope": [
+      "1. 基于文章内容智能生成封面",
+      "2. 封面图的版权审核功能",
+      "3. 多封面图轮播、自定义裁剪区域功能",
+      "4. 封面图自动/手动打水印功能"
+    ],
+    "constraints": [
+      "1. 封面图需符合常见图文平台的格式、尺寸、大小规范（具体数值需确认）",
+      "2. 封面图内容需符合平台内容合规要求"
+    ],
+    "acceptance_direction": "1. 创作者添加/更换/删除封面图操作流程顺畅无卡顿；2. 文章列表、详情页封面展示无变形、无错位，适配不同端；3. 无上传封面时系统兜底封面正常生效",
+    "clarification_questions": [
+      "1. 文章的具体发布场景（如UGC社区、PGC专栏、OA知识库等）？",
+      "2. 封面图在列表页、详情页的展示尺寸比例/布局要求？",
+      "3. 系统是否需提供自带的封面图素材库？"
+    ],
+    "user_answers": [
+      "非必填",
+      "只做简单 URL 输入，不强制校验",
+      "老文章无值时不展示"
+    ],
+    "anti_patterns": [
+      "1. 未明确业务场景直接提通用功能，可能导致展示适配或合规范围的偏差；2. 未限定内容审核/操作权限范围，存在合规风险"
+    ],
+    "clarify_gate_result": "pass",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 976,
+      "prompt_tokens": 145,
+      "total_tokens": 1121,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 587
+      }
+    },
+    "_source": "ark-model"
+  },
+  "prd": {
+    "prd_mode": "变更已有 PRD",
+    "prd_id": "PRD-ARTICLE",
+    "prd_version": "1.1",
+    "prd_changed_sections": [
+      "文章模型",
+      "文章编辑器",
+      "文章列表",
+      "文章详情"
+    ],
+    "prd_summary": "为文章增加非必填封面图字段 coverImage，支持在编辑器输入 URL，并在列表页与详情页展示",
+    "prd_rules": [
+      "coverImage 非必填",
+      "有值时列表卡片与详情页展示封面图",
+      "无值时不展示空图占位"
+    ],
+    "prd_acceptance": [
+      "填写 coverImage 后列表和详情页展示",
+      "无 coverImage 时不展示空图",
+      "老文章不受影响"
+    ],
+    "prd_risks": [
+      "URL 合法性仅前端弱约束",
+      "未做图片可达性校验"
+    ],
+    "prd_gate_result": "pass"
+  },
+  "technical_design": {
+    "technical_layers": [
+      "data",
+      "backend",
+      "frontend",
+      "test"
+    ],
+    "candidate_modules": [
+      "Article 模型",
+      "文章创建/编辑接口",
+      "文章编辑器表单",
+      "文章列表卡片",
+      "文章详情页"
+    ],
+    "candidate_files": [
+      "<CONDUIT>/server/models/Article.js",
+      "<CONDUIT>/server/routes/articles.js",
+      "<CONDUIT>/client/src/pages/Editor.jsx",
+      "<CONDUIT>/client/src/components/ArticlePreview.jsx",
+      "<CONDUIT>/client/src/pages/Article.jsx"
+    ],
+    "technical_path": "Article 增 coverImage 字段 -> 创建/编辑接口透传 -> 编辑器表单输入 -> 列表卡片与详情页条件渲染",
+    "required_context": [
+      "C0 需求包",
+      "C1 架构包",
+      "C2 模块包",
+      "C3 证据包"
+    ],
+    "matched_skills": [
+      "add-backend-field",
+      "add-form-input",
+      "add-frontend-display"
+    ],
+    "technical_risks": [
+      "真实文件路径未知（Conduit 占位）",
+      "前后端字段命名需一致"
+    ],
+    "context_packages": {
+      "C0": "需求包：coverImage 澄清结论与 PRD 验收",
+      "C1": "架构包：Conduit monorepo 前后端分层",
+      "C2": "模块包：Article 模型 / 文章接口 / 编辑器 / 列表 / 详情",
+      "C3": "证据包：历史相似字段新增方案"
+    },
+    "context_included": [
+      "Article 模型",
+      "文章接口",
+      "编辑器表单",
+      "列表卡片",
+      "详情页"
+    ],
+    "context_excluded": [
+      "评论模块",
+      "标签模块",
+      "用户关注模块"
+    ],
+    "technical_gate_result": "warning"
+  },
+  "spec": {
+    "spec_tasks": [
+      {
+        "task_id": "T01",
+        "task_type": "backend-field",
+        "target_layer": "backend",
+        "target_module": "Article model",
+        "suggested_skill": "add-backend-field",
+        "verification": "Article 响应包含 coverImage"
+      },
+      {
+        "task_id": "T02",
+        "task_type": "form-input",
+        "target_layer": "frontend",
+        "target_module": "Editor 表单",
+        "suggested_skill": "add-form-input",
+        "verification": "编辑器可输入 coverImage URL 并提交"
+      },
+      {
+        "task_id": "T03",
+        "task_type": "frontend-display",
+        "target_layer": "frontend",
+        "target_module": "文章列表卡片",
+        "suggested_skill": "add-frontend-display",
+        "verification": "列表卡片在有值时展示封面图"
+      },
+      {
+        "task_id": "T04",
+        "task_type": "frontend-display",
+        "target_layer": "frontend",
+        "target_module": "文章详情页",
+        "suggested_skill": "add-frontend-display",
+        "verification": "详情页在有值时展示封面图"
+      },
+      {
+        "task_id": "T05",
+        "task_type": "dynamic-test",
+        "target_layer": "test",
+        "target_module": "coverImage 测试场景",
+        "suggested_skill": "dynamic-test-scenario-generator",
+        "verification": "生成正常/边界/反模式/回归/跨栈一致性场景"
+      }
+    ],
+    "task_dependencies": [],
+    "spec_gate_result": "pass"
+  },
+  "skill_execution": {
+    "matched_engineering_skills": [
+      "add-backend-field",
+      "add-form-input",
+      "add-frontend-display",
+      "add-frontend-display"
+    ],
+    "skill_results": [
+      {
+        "task_id": "T01",
+        "skill_id": "add-backend-field",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 Article model 新增字段 coverImage（STRING，可空），创建/编辑接口透传该字段",
+          "pseudo_patch": [
+            "Article model: + coverImage: { type: DataTypes.STRING, allowNull: true }",
+            "routes: 创建/更新时读取并保存 req.body.article.coverImage"
+          ],
+          "verification_hint": "Article 响应包含 coverImage",
+          "risks": [
+            "describe_only：未真实写入仓库",
+            "真实文件路径占位 <CONDUIT>"
+          ]
+        }
+      },
+      {
+        "task_id": "T02",
+        "skill_id": "add-form-input",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 Editor 表单 新增 coverImage 输入框（URL 文本，非必填），提交时带上该字段",
+          "pseudo_patch": [
+            "Editor 表单: + <input name=\"coverImage\" placeholder=\"封面图链接\" value={form.coverImage} onChange=... />",
+            "submit: payload.article.coverImage = form.coverImage"
+          ],
+          "verification_hint": "编辑器可输入 coverImage URL 并提交",
+          "risks": [
+            "describe_only：未真实写入仓库",
+            "URL 仅弱约束"
+          ]
+        }
+      },
+      {
+        "task_id": "T03",
+        "skill_id": "add-frontend-display",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 文章列表卡片 条件渲染 coverImage：有值时展示图片，无值时不展示空图",
+          "pseudo_patch": [
+            "文章列表卡片: + {article.coverImage && <img src={article.coverImage} alt=\"cover\" />}"
+          ],
+          "verification_hint": "列表卡片在有值时展示封面图",
+          "risks": [
+            "describe_only：未真实写入仓库"
+          ]
+        }
+      },
+      {
+        "task_id": "T04",
+        "skill_id": "add-frontend-display",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 文章详情页 条件渲染 coverImage：有值时展示图片，无值时不展示空图",
+          "pseudo_patch": [
+            "文章详情页: + {article.coverImage && <img src={article.coverImage} alt=\"cover\" />}"
+          ],
+          "verification_hint": "详情页在有值时展示封面图",
+          "risks": [
+            "describe_only：未真实写入仓库"
+          ]
+        }
+      }
+    ],
+    "code_change_summary": "在 Article model 新增字段 coverImage（STRING，可空），创建/编辑接口透传该字段；在 Editor 表单 新增 coverImage 输入框（URL 文本，非必填），提交时带上该字段；在 文章列表卡片 条件渲染 coverImage：有值时展示图片，无值时不展示空图；在 文章详情页 条件渲染 coverImage：有值时展示图片，无值时不展示空图",
+    "pseudo_patch": [
+      "Article model: + coverImage: { type: DataTypes.STRING, allowNull: true }",
+      "routes: 创建/更新时读取并保存 req.body.article.coverImage",
+      "Editor 表单: + <input name=\"coverImage\" placeholder=\"封面图链接\" value={form.coverImage} onChange=... />",
+      "submit: payload.article.coverImage = form.coverImage",
+      "文章列表卡片: + {article.coverImage && <img src={article.coverImage} alt=\"cover\" />}",
+      "文章详情页: + {article.coverImage && <img src={article.coverImage} alt=\"cover\" />}"
+    ],
+    "verification_hint": "Article 响应包含 coverImage；编辑器可输入 coverImage URL 并提交；列表卡片在有值时展示封面图；详情页在有值时展示封面图",
+    "skill_risks": [
+      "describe_only：未真实写入仓库",
+      "真实文件路径占位 <CONDUIT>",
+      "URL 仅弱约束"
+    ],
+    "skill_execution_status": "applied",
+    "skill_gate_result": "pass",
+    "real_change": true,
+    "applied_files": [
+      "backend/models/Article.js",
+      "backend/controllers/articles.js",
+      "frontend/src/components/ArticleEditorForm/ArticleEditorForm.jsx",
+      "frontend/src/services/setArticle.js",
+      "frontend/src/routes/Article/Article.jsx",
+      "frontend/src/components/ArticlesPreview/ArticlesPreview.jsx",
+      "backend/migrations/20260608000000-add-coverimage-to-article.js"
+    ],
+    "migration_file": "backend/migrations/20260608000000-add-coverimage-to-article.js",
+    "real_diff": "diff --git a/backend/controllers/articles.js b/backend/controllers/articles.js\nindex 5f29ac5..1258bca 100644\n--- a/backend/controllers/articles.js\n+++ b/backend/controllers/articles.js\n@@ -76,7 +76,7 @@ const createArticle = async (req, res, next) => {\n     const { loggedUser } = req;\n     if (!loggedUser) throw new UnauthorizedError();\n \n-    const { title, description, body, tagList } = req.body.article;\n+    const { title, description, body, tagList, coverImage } = req.body.article;\n     if (!title) throw new FieldRequiredError(\"A title\");\n     if (!description) throw new FieldRequiredError(\"A description\");\n     if (!body) throw new FieldRequiredError(\"An article body\");\n@@ -90,6 +90,7 @@ const createArticle = async (req, res, next) => {\n       title: title,\n       description: description,\n       body: body,\n+      coverImage: coverImage,\n     });\n \n     for (const tag of tagList) {\n@@ -188,7 +189,8 @@ const updateArticle = async (req, res, next) => {\n       throw new ForbiddenError(\"article\");\n     }\n \n-    const { title, description, body } = req.body.article;\n+    const { title, description, body, coverImage } = req.body.article;\n+    if (coverImage !== undefined) article.coverImage = coverImage;\n     if (title) {\n       article.slug = slugify(title);\n       article.title = title;\ndiff --git a/backend/models/Article.js b/backend/models/Article.js\nindex 09897c9..82bcbf2 100644\n--- a/backend/models/Article.js\n+++ b/backend/models/Article.js\n@@ -47,6 +47,7 @@ module.exports = (sequelize, DataTypes) => {\n       title: DataTypes.STRING,\n       description: DataTypes.TEXT,\n       body: DataTypes.TEXT,\n+      coverImage: DataTypes.STRING,\n     },\n     {\n       sequelize,\ndiff --git a/frontend/src/components/ArticleEditorForm/ArticleEditorForm.jsx b/frontend/src/components/ArticleEditorForm/ArticleEditorForm.jsx\nindex 8b6ca9b..be7bf43 100644\n--- a/frontend/src/components/ArticleEditorForm/ArticleEditorForm.jsx\n+++ b/frontend/src/components/ArticleEditorForm/ArticleEditorForm.jsx\n@@ -5,11 +5,11 @@ import getArticle from \"../../services/getArticle\";\n import setArticle from \"../../services/setArticle\";\n import FormFieldset from \"../FormFieldset\";\n \n-const emptyForm = { title: \"\", description: \"\", body: \"\", tagList: \"\" };\n+const emptyForm = { title: \"\", description: \"\", body: \"\", tagList: \"\", coverImage: \"\" };\n \n function ArticleEditorForm() {\n   const { state } = useLocation();\n-  const [{ title, description, body, tagList }, setForm] = useState(\n+  const [{ title, description, body, tagList, coverImage }, setForm] = useState(\n     state || emptyForm,\n   );\n   const [errorMessage, setErrorMessage] = useState(\"\");\n@@ -25,10 +25,10 @@ function ArticleEditorForm() {\n     if (state || !slug) return;\n \n     getArticle({ headers, slug })\n-      .then(({ author: { username }, body, description, tagList, title }) => {\n+      .then(({ author: { username }, body, description, tagList, title, coverImage }) => {\n         if (username !== loggedUser.username) redirect();\n \n-        setForm({ body, description, tagList, title });\n+        setForm({ body, description, tagList, title, coverImage });\n       })\n       .catch(console.error);\n \n@@ -51,7 +51,7 @@ function ArticleEditorForm() {\n   const formSubmit = (e) => {\n     e.preventDefault();\n \n-    setArticle({ headers, slug, body, description, tagList, title })\n+    setArticle({ headers, slug, body, description, tagList, title, coverImage })\n       .then((slug) => navigate(`/article/${slug}`))\n       .catch(setErrorMessage);\n   };\n@@ -77,6 +77,14 @@ function ArticleEditorForm() {\n           handler={inputHandler}\n         ></FormFieldset>\n \n+        <FormFieldset\n+          normal\n+          placeholder=\"Cover image URL\"\n+          name=\"coverImage\"\n+          value={coverImage}\n+          handler={inputHandler}\n+        ></FormFieldset>\n+\n         <fieldset className=\"form-group\">\n           <textarea\n             className=\"form-control\"\ndiff --git a/frontend/src/components/ArticlesPreview/ArticlesPreview.jsx b/frontend/src/components/ArticlesPreview/ArticlesPreview.jsx\nindex 1c99040..a31a796 100644\n--- a/frontend/src/components/ArticlesPreview/ArticlesPreview.jsx\n+++ b/frontend/src/components/ArticlesPreview/ArticlesPreview.jsx\n@@ -32,6 +32,9 @@ function ArticlesPreview({ articles, loading, updateArticles }) {\n             state={article}\n             className=\"preview-link\"\n           >\n+            {article.coverImage && (\n+              <img src={article.coverImage} alt=\"cover\" style={{ width: \"100%\", maxHeight: 140, objectFit: \"cover\", borderRadius: 6, marginBottom: 8 }} />\n+            )}\n             <h1>{article.title}</h1>\n             <p>{article.description}</p>\n             <span>Read more...</span>\ndiff --git a/frontend/src/routes/Article/Article.jsx b/frontend/src/routes/Article/Article.jsx\nindex c47becf..c4ce6cf 100644\n--- a/frontend/src/routes/Article/Article.jsx\n+++ b/frontend/src/routes/Article/Article.jsx\n@@ -11,7 +11,7 @@ import getArticle from \"../../services/getArticle\";\n function Article() {\n   const { state } = useLocation();\n   const [article, setArticle] = useState(state || {});\n-  const { title, body, tagList, createdAt, author } = article || {};\n+  const { title, body, tagList, createdAt, author, coverImage } = article || {};\n   const { headers, isAuth } = useAuth();\n   const navigate = useNavigate();\n   const { slug } = useParams();\n@@ -31,6 +31,9 @@ function Article() {\n     <div className=\"article-page\">\n       <BannerContainer>\n         <h1>{title}</h1>\n+        {coverImage && (\n+          <img src={coverImage} alt=\"cover\" style={{ maxHeight: 220, marginTop: 12, borderRadius: 8 }} />\n+        )}\n         <ArticleMeta author={author} createdAt={createdAt}>\n           <ArticlesButtons article={article} setArticle={setArticle} />\n         </ArticleMeta>\ndiff --git a/frontend/src/services/setArticle.js b/frontend/src/services/setArticle.js\nindex 58d7ce9..3a3edc7 100644\n--- a/frontend/src/services/setArticle.js\n+++ b/frontend/src/services/setArticle.js\n@@ -1,10 +1,10 @@\n import axios from \"axios\";\n import errorHandler from \"../helpers/errorHandler\";\n \n-async function setArticle({ body, description, headers, slug, tagList, title }) {\n+async function setArticle({ body, coverImage, description, headers, slug, tagList, title }) {\n   try {\n     const { data } = await axios({\n-      data: { article: { title, description, body, tagList } },\n+      data: { article: { title, description, body, tagList, coverImage } },\n       headers,\n       method: slug ? \"PUT\" : \"POST\",\n       url: slug ? `api/articles/${slug}` : \"api/articles\",\n"
+  },
+  "dynamic_test": {
+    "test_scenarios": [
+      {
+        "type": "正常路径",
+        "case": "填写合法值后：填写 coverImage 后列表和详情页展示"
+      },
+      {
+        "type": "边界路径",
+        "case": "coverImage 为空/缺省时不展示空内容"
+      },
+      {
+        "type": "反模式路径",
+        "case": "针对「隐性约束缺失：未说明老数据与必填性」：非法或缺失输入不致崩溃，降级展示"
+      },
+      {
+        "type": "回归路径",
+        "case": "原有创建/编辑/列表/详情功能不受影响"
+      },
+      {
+        "type": "跨栈一致性",
+        "case": "data/backend/frontend/test 各层 coverImage 字段命名与读写一致"
+      }
+    ],
+    "test_results": [
+      {
+        "type": "正常路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "边界路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "反模式路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "回归路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "跨栈一致性",
+        "status": "mock_pass"
+      }
+    ],
+    "test_gate_result": "pass",
+    "failure_reason": null,
+    "feedback_target": null,
+    "release_readiness": "真实单测通过（node 环境，无需 DB）",
+    "real_test": {
+      "command": "npx vitest run backend/helper/helpers.test.js --environment node",
+      "passed": true,
+      "summary": "Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m"
+    }
+  },
+  "release": {
+    "release_summary": "为文章增加非必填封面图字段 coverImage，支持在编辑器输入 URL，并在列表页与详情页展示（describe_only + pseudo_patch，未真实写入 Conduit）",
+    "change_list": [
+      "Article model: + coverImage: { type: DataTypes.STRING, allowNull: true }",
+      "routes: 创建/更新时读取并保存 req.body.article.coverImage",
+      "Editor 表单: + <input name=\"coverImage\" placeholder=\"封面图链接\" value={form.coverImage} onChange=... />",
+      "submit: payload.article.coverImage = form.coverImage",
+      "文章列表卡片: + {article.coverImage && <img src={article.coverImage} alt=\"cover\" />}",
+      "文章详情页: + {article.coverImage && <img src={article.coverImage} alt=\"cover\" />}"
+    ],
+    "risk_list": [
+      "describe_only：未真实写入仓库",
+      "真实文件路径占位 <CONDUIT>",
+      "URL 仅弱约束",
+      "URL 合法性仅前端弱约束",
+      "未做图片可达性校验",
+      "真实文件路径未知（Conduit 占位）",
+      "前后端字段命名需一致"
+    ],
+    "test_summary": "5 类测试场景，结论 pass；真实 lint/test 待补",
+    "ai_usage_summary": "全流程由 Mock Agent 与可注册 Skill 产出，未调用真实模型",
+    "final_gate_result": "pass"
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev_mq5eraqhuwwwzk",
+      "stage": "intake",
+      "agent": "Intake Agent",
+      "skill": "requirement-typer",
+      "input_summary": "intake 阶段输入",
+      "output_summary": "产出 raw_requirement",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:coverImage"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-08T16:11:09.977Z"
+    },
+    {
+      "evidence_id": "ev_mq5eraqm8qm3f4",
+      "stage": "intake",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=intake",
+      "output_summary": "gate=pass; gate pass，推进到 clarify",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-08T16:11:09.982Z"
+    },
+    {
+      "evidence_id": "ev_mq5eraqqett2zp",
+      "stage": "clarify",
+      "agent": "Clarify Agent",
+      "skill": "clarify-question-generator",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "产出 clarification",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:coverImage"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-08T16:11:09.986Z"
+    },
+    {
+      "evidence_id": "ev_mq5eraqtvbws7f",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=pass; gate pass，推进到 prd",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-08T16:11:09.989Z"
+    },
+    {
+      "evidence_id": "ev_mq5eraqx8l3fis",
+      "stage": "prd",
+      "agent": "PRD Agent",
+      "skill": "prd-draft-generator",
+      "input_summary": "prd 阶段输入",
+      "output_summary": "产出 prd",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:coverImage"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-08T16:11:09.993Z"
+    },
+    {
+      "evidence_id": "ev_mq5erar1tstutm",
+      "stage": "prd",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=prd",
+      "output_summary": "gate=pass; gate pass，推进到 technical_design",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-08T16:11:09.997Z"
+    },
+    {
+      "evidence_id": "ev_mq5erar5mg1itr",
+      "stage": "technical_design",
+      "agent": "Architect Agent",
+      "skill": "impact-analyzer",
+      "input_summary": "technical_design 阶段输入",
+      "output_summary": "产出 technical_design",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:coverImage"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-08T16:11:10.001Z"
+    },
+    {
+      "evidence_id": "ev_mq5erarafvqjkl",
+      "stage": "technical_design",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=technical_design",
+      "output_summary": "gate=pass; gate pass，推进到 spec",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-08T16:11:10.006Z"
+    },
+    {
+      "evidence_id": "ev_mq5erarecz83hu",
+      "stage": "spec",
+      "agent": "Spec Agent",
+      "skill": "spec-task-splitter",
+      "input_summary": "spec 阶段输入",
+      "output_summary": "产出 spec",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:coverImage"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-08T16:11:10.010Z"
+    },
+    {
+      "evidence_id": "ev_mq5erarjtlzvso",
+      "stage": "spec",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=spec",
+      "output_summary": "gate=pass; gate pass，推进到 skill_execution",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-08T16:11:10.015Z"
+    },
+    {
+      "evidence_id": "ev_mq5erb0b0w8p8g",
+      "stage": "skill_execution",
+      "agent": "Skill Runner",
+      "skill": "add-backend-field/add-form-input/add-frontend-display/add-frontend-display",
+      "input_summary": "skill_execution 阶段输入",
+      "output_summary": "命中 4 个 Skill，输出变更说明与伪 patch",
+      "decision_reason": "按 task_type/suggested_skill 命中可注册 Skill",
+      "context_used": [
+        "spec.spec_tasks"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-08T16:11:10.331Z"
+    },
+    {
+      "evidence_id": "ev_mq5erb0il8hapr",
+      "stage": "skill_execution",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=skill_execution",
+      "output_summary": "gate=pass; gate pass，推进到 dynamic_test",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-08T16:11:10.338Z"
+    },
+    {
+      "evidence_id": "ev_mq5ercvr2nxqjb",
+      "stage": "dynamic_test",
+      "agent": "Test Agent",
+      "skill": "dynamic-test-scenario-generator",
+      "input_summary": "dynamic_test 阶段输入",
+      "output_summary": "生成 5 类测试场景，准出 pass",
+      "decision_reason": "测试场景由 PRD 验收/反模式/技术影响动态生成",
+      "context_used": [
+        "prd",
+        "skill_execution",
+        "clarification"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-08T16:11:12.759Z"
+    },
+    {
+      "evidence_id": "ev_mq5ercvyuy6iwf",
+      "stage": "dynamic_test",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=dynamic_test",
+      "output_summary": "gate=pass; gate pass，推进到 release",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-08T16:11:12.766Z"
+    },
+    {
+      "evidence_id": "ev_mq5ercw9nzkako",
+      "stage": "release",
+      "agent": "Reporter Agent",
+      "skill": "release-summary-generator",
+      "input_summary": "release 阶段输入",
+      "output_summary": "输出提测摘要，final=pass",
+      "decision_reason": "从全卡产物聚合提测摘要与风险清单",
+      "context_used": [
+        "all stages"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-08T16:11:12.777Z"
+    },
+    {
+      "evidence_id": "ev_mq5ercwjk3oz1c",
+      "stage": "release",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=release",
+      "output_summary": "gate=pass; gate pass，推进到 release",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-08T16:11:12.787Z"
+    },
+    {
+      "evidence_id": "ev_mq65j84oypg966",
+      "stage": "release",
+      "agent": "Orchestrator",
+      "skill": "return",
+      "input_summary": "current=release",
+      "output_summary": "从 release 退回到 intake",
+      "decision_reason": "人工退回",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T04:40:42.984Z"
+    },
+    {
+      "evidence_id": "ev_mq65j851174kye",
+      "stage": "intake",
+      "agent": "Intake Agent",
+      "skill": "requirement-typer",
+      "input_summary": "intake 阶段输入",
+      "output_summary": "产出 raw_requirement",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:coverImage"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T04:40:42.997Z"
+    },
+    {
+      "evidence_id": "ev_mq65j85zufwg51",
+      "stage": "intake",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=intake",
+      "output_summary": "gate=pass; gate pass，推进到 clarify",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T04:40:43.031Z"
+    },
+    {
+      "evidence_id": "ev_mq65jqnd1mui6u",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "豆包真实澄清，tokens=1121",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T04:41:06.985Z"
+    }
+  ],
+  "feedback": [],
+  "version": "0.1",
+  "created_at": "2026-06-08T15:04:48.225Z",
+  "updated_at": "2026-06-09T04:41:06.988Z"
+}

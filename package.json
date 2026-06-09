@@ -1,0 +1,11 @@
+{
+  "name": "pm-delivery-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PM 需求交付台 MVP：需求交付卡 + Gate 门控 + Evidence 证据链",
+  "scripts": {
+    "dev": "pnpm --parallel -r run dev",
+    "dev:backend": "pnpm --filter backend run dev",
+    "dev:frontend": "pnpm --filter frontend run dev"
+  }
+}
