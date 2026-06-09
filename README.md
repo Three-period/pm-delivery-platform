@@ -29,7 +29,7 @@ intake → clarify → prd → technical_design → spec → skill_execution →
 ```
 
 - **需求澄清（多轮采访闭环）**：模型识别反模式 → 拦截并生成待澄清问题 → PM 逐条作答 → 答案喂回模型重判 → 真消除才放行，否则继续追问（最多 3 轮防死循环）。
-- **真改目标仓库**：以 [Conduit / RealWorld](https://github.com/gothinkster/realworld) 为 Demo 目标仓库，对「给文章加字段 / 加展示」类需求做参数化的确定性补丁，真改模型 + 控制器 + 迁移 + 前端详情/列表，产出真实 git diff。
+- **真改目标仓库**：以官方 Conduit 仓库 [TonyMckes/conduit-realworld-example-app](https://github.com/TonyMckes/conduit-realworld-example-app) 为 sandbox-repo（**真实 Conduit，非 mock 仓库**），对「给文章加字段 / 加展示」类需求做参数化的确定性补丁，真改模型 + 控制器 + 迁移 + 前端详情/列表，产出真实 git diff。
 - **动态测试准出**：对真实变更跑 vitest 回归 + ESLint，失败则 Gate 拦下不予准出。
 - **真开 PR**：变更建分支、commit、push 到 fork 并经 GitHub API 开 PR，PR 链接回写到需求交付卡。
 
@@ -46,7 +46,7 @@ intake → clarify → prd → technical_design → spec → skill_execution →
 | 持久化 | 本地 JSON（`data/`，零外部数据库依赖） |
 | 包管理 | pnpm workspace 单仓 |
 | 模型 | 火山方舟 Ark · 豆包 `doubao-seed-2.0-code`（未配置 key 时自动回退 Mock，可零配置启动） |
-| Demo 目标仓库 | Conduit（React + Express + SQLite），单独配置，不随本仓库分发 |
+| Demo 目标仓库（sandbox-repo） | 官方 Conduit 仓库 [TonyMckes/conduit-realworld-example-app](https://github.com/TonyMckes/conduit-realworld-example-app) 的 fork，详见[「关联仓库」](#关联仓库) |
 
 ---
 
@@ -142,6 +142,19 @@ cd frontend && node scripts/run-smoke.mjs
 
 ---
 
+## 关联仓库
+
+本作品由**两个公开仓库**组成，分别对应「AI 系统主仓」与「Conduit fork 子仓」：
+
+| 角色 | 仓库 | 说明 |
+| --- | --- | --- |
+| AI 系统主仓 | **[Three-period/pm-delivery-platform](https://github.com/Three-period/pm-delivery-platform)** | 本仓库——前端工作台 + 后端编排 + Skill/Agent/Gate |
+| Conduit fork 子仓（sandbox-repo） | **[Three-period/conduit-realworld-example-app](https://github.com/Three-period/conduit-realworld-example-app)** | fork 自官方 Conduit [TonyMckes/conduit-realworld-example-app](https://github.com/TonyMckes/conduit-realworld-example-app)，平台对其真实写入并开 PR |
+
+> **sandbox-repo 基于官方 Conduit 仓库，非 mock 仓库。** 平台对 sandbox-repo 的真实变更以分支 + Pull Request 形式落在上述 fork 子仓，例如「给文章加浏览量」开出的真实 PR：[conduit-realworld-example-app#1](https://github.com/Three-period/conduit-realworld-example-app/pull/1)。
+
+本主仓不内嵌 sandbox-repo 源码（Conduit 作为独立 fork 子仓存在，避免 git 仓库嵌套）。本地复现时按 `backend/.env` 的 `GITHUB_*` 指向你自己的 Conduit fork，并将其 clone 到 `pm-delivery-platform/sandbox-repo/`（该目录已被 `.gitignore`）。
+
 ## 说明
 
-本项目为 AI 全栈方向的参赛作品，聚焦**产品架构与需求交付方法论**，而非通用代码生成。Demo 目标仓库（Conduit）需单独准备并通过 `.env` 指向，不随本仓库分发。
+本项目为 AI 全栈方向的参赛作品，聚焦**产品架构与需求交付方法论**，而非通用代码生成。所用模型为火山方舟豆包系列，模型清单与接入点详见 `backend/.env.example`。
