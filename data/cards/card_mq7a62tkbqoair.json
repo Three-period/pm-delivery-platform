@@ -1,0 +1,523 @@
+{
+  "card_id": "card_mq7a62tkbqoair",
+  "run_id": "run_mq7a62tkk55but",
+  "title": "我希望新增一个抽屉页，当我点击某一本书时可以调动起它的简介",
+  "mock_key": null,
+  "current_stage": "dynamic_test",
+  "stage_status": "waiting_user",
+  "overall_status": "active",
+  "raw_requirement": {
+    "source_text": "我希望新增一个抽屉页，当我点击某一本书时可以调动起它的简介",
+    "requirement_type": "通用需求（Mock 模板）",
+    "intake_quality": "待澄清",
+    "intake_gate_result": "pass"
+  },
+  "clarification": {
+    "core_goal": "在移动端书籍图书馆场景，新增点击单本书籍即可展示该书结构化简介的抽屉页功能",
+    "target_user": "",
+    "usage_scenario": "用户在移动端书籍图书馆页面浏览时，点击单本书籍卡片",
+    "in_scope": [
+      "移动端单本可触发书籍简介抽屉页的交互逻辑",
+      "半透明遮罩关闭抽屉页的交互逻辑",
+      "结构化简介的展示要求"
+    ],
+    "out_of_scope": [
+      "PC端等非移动端设备的实现",
+      "点击以外的书籍触发简介方式",
+      "除半透明遮罩外的抽屉关闭交互",
+      "非结构化简介的排版展示",
+      "简介超长截断/滚动、图片适配等补充排版细节",
+      "抽屉页的其他业务入口（如收藏、借阅等）"
+    ],
+    "constraints": [
+      "需适配移动端",
+      "需展示结构化简介",
+      "抽屉页需支持点击半透明遮罩关闭"
+    ],
+    "acceptance_direction": [
+      "1. 功能可在移动端正常运行；2. 在移动端书籍图书馆场景下点击单本可成功触发简介抽屉页；3. 抽屉页展示内容为结构化简介；4. 点击半透明遮罩可成功关闭抽屉页"
+    ],
+    "clarification_questions": [
+      "结构化简介的具体字段定义是什么（如是否包含书名、作者、简介正文、配图等）",
+      "移动端适配的具体设备/尺寸范围要求是什么",
+      "抽屉页的展示层级、弹出方向/动画要求是否有规定"
+    ],
+    "anti_patterns": [],
+    "completeness_level": "充分",
+    "clarify_gate_result": "pass",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 954,
+      "prompt_tokens": 334,
+      "total_tokens": 1288,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 658
+      }
+    },
+    "_source": "ark-reclarify",
+    "resolved": true,
+    "user_answers": [
+      "移动端的打开，这就是一个书籍图书馆的概念",
+      "文字应该是结构化的，不是乱排的",
+      "半透明遮罩"
+    ],
+    "interview_history": [
+      {
+        "round": 1,
+        "questions": [
+          "可触发抽屉的图书实体具体为哪些页面/模块？",
+          "抽屉页从页面哪侧滑入？",
+          "超长简介文本的展示规则是什么？"
+        ],
+        "answers": [
+          "图书以gallery形式呈现，主要就是每本书的封面，然后我点击封面时可以以抽屉的方式查看其简介",
+          "右侧，从右往左滑",
+          "图文并茂，包括作者名、书的总结"
+        ]
+      },
+      {
+        "round": 2,
+        "questions": [
+          "请明确图书gallery形式具体应用在哪些页面/功能模块？",
+          "请补充超长图文简介的具体展示规则（如：文字超长是否可滚动/截断+展开，图片的放置位置/适配规则等）？",
+          "请明确抽屉页的关闭交互方式（如点击半透明遮罩、顶部关闭按钮、左滑抽屉页等）？"
+        ],
+        "answers": [
+          "移动端的打开，这就是一个书籍图书馆的概念",
+          "文字应该是结构化的，不是乱排的",
+          "半透明遮罩"
+        ]
+      }
+    ],
+    "interview_round": 3,
+    "clarified_by_user": true
+  },
+  "prd": {
+    "prd_mode": "新建",
+    "prd_summary": "在移动端书籍图书馆场景下，新增点击单本书籍卡片触发结构化书籍简介抽屉页、支持点击半透明遮罩关闭的功能",
+    "prd_rules": [
+      "仅在移动端书籍图书馆场景的单本书籍卡片点击交互下触发抽屉页",
+      "抽屉页仅展示结构化格式的书籍简介内容",
+      "抽屉页仅支持点击页面内半透明遮罩区域触发关闭操作"
+    ],
+    "prd_acceptance": [
+      "在移动端设备的书籍图书馆页面点击任意单本可触发的书籍卡片，均能成功展示结构化简介抽屉页",
+      "点击抽屉页的半透明遮罩区域，均能成功关闭抽屉页并返回原书籍图书馆浏览状态",
+      "抽屉页展示的书籍简介为结构化排版，无混乱格式"
+    ],
+    "prd_risks": [
+      "移动端不同型号/系统下结构化简介的默认基础布局可能存在偏差"
+    ],
+    "prd_gate_result": "pass",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 311,
+      "prompt_tokens": 376,
+      "total_tokens": 687,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 126
+      }
+    },
+    "_source": "ark-prd"
+  },
+  "technical_design": {
+    "technical_layers": [
+      "frontend"
+    ],
+    "candidate_modules": [
+      "frontend/src/components/BookList/BookCard",
+      "frontend/src/components/common/MobileDrawer",
+      "frontend/src/components/BookDetail/BookStructuredIntro"
+    ],
+    "technical_path": "在移动端视图下绑定可交互书籍卡片的点击事件传递当前选中书籍的结构化简介数据，渲染承载该数据的common/MobileDrawer组件，并仅为抽屉的半透明遮罩区域绑定关闭事件",
+    "matched_skills": [
+      "add-frontend-display"
+    ],
+    "technical_risks": [
+      "移动端不同设备/浏览器触控区域触发关闭的兼容性问题",
+      "若现有书籍API返回非结构化简介需前端适配或确认接口状态",
+      "复用/新增MobileDrawer时需避免与已有交互（如下拉刷新、侧边栏）冲突"
+    ],
+    "context_packages": {
+      "C0": "移动端书籍图书馆场景：仅点击单本可交互书籍卡片触发结构化书籍简介抽屉页；仅点击页面内半透明遮罩区域可关闭；简介需结构化排版无混乱",
+      "C1": "React SPA分层清晰的前端架构，采用组件复用模式，移动端视图通过媒体查询或设备检测逻辑区分，已有基础抽屉UI组件可复用/适配",
+      "C2": "BookList/BookCard：负责图书馆场景的书籍卡片渲染与点击事件分发；common/MobileDrawer：负责移动端抽屉的半透明遮罩、内容承载与关闭交互；BookStructuredIntro：负责提取并结构化展示当前选中书籍的简介",
+      "C3": "PRD文档中明确的触发规则、展示规则、交互规则及验收标准"
+    },
+    "technical_gate_result": "warning",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 959,
+      "prompt_tokens": 327,
+      "total_tokens": 1286,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 641
+      }
+    },
+    "_source": "ark-techdesign"
+  },
+  "spec": {
+    "spec_tasks": [
+      {
+        "task_id": "T01",
+        "task_type": "frontend-display",
+        "target_layer": "frontend",
+        "target_module": "frontend/src/components/BookList/BookCard、frontend/src/components/common/MobileDrawer、frontend/src/components/BookDetail/BookStructuredIntro",
+        "suggested_skill": "add-frontend-display",
+        "verification": "在移动端设备尺寸的浏览器模拟或真机上，打开书籍图书馆页面，点击任意可交互书籍卡片，检查是否成功弹出半透明遮罩+MobileDrawer容器，且容器内正确嵌入并结构化展示当前选中书籍的简介数据；点击遮罩区域外（含卡片等原页面元素）无关闭效果，点击半透明遮罩区域成功关闭抽屉并返回原页面滚动位置"
+      },
+      {
+        "task_id": "T02",
+        "task_type": "dynamic-test",
+        "target_layer": "frontend",
+        "target_module": "书籍图书馆移动端交互链路",
+        "suggested_skill": "dynamic-test-scenario-generator",
+        "verification": "生成的测试用例覆盖所有可交互书籍卡片类型（含封面缺失、简介超长、简介含特殊字符/多段落/图片占位符等边界场景）、不同主流移动设备（iPhone SE2、iPhone 14/15、安卓中端/旗舰机型）尺寸、多次快速点击同一卡片/多次快速点击遮罩等异常操作场景，所有用例均需通过验收标准"
+      }
+    ],
+    "task_dependencies": [
+      "T02依赖T01完成功能开发后执行"
+    ],
+    "spec_gate_result": "pass",
+    "model": "doubao (ark)",
+    "ai_usage": {
+      "completion_tokens": 506,
+      "prompt_tokens": 396,
+      "total_tokens": 902,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 204
+      }
+    },
+    "_source": "ark-spec"
+  },
+  "skill_execution": {
+    "matched_engineering_skills": [
+      "add-frontend-display"
+    ],
+    "skill_results": [
+      {
+        "task_id": "T01",
+        "skill_id": "add-frontend-display",
+        "status": "warning",
+        "output": {
+          "code_change_summary": "在 frontend/src/components/BookList/BookCard、frontend/src/components/common/MobileDrawer、frontend/src/components/BookDetail/BookStructuredIntro 按字段类型条件渲染 目标字段（详情页 + 列表卡片），无值时不渲染空节点",
+          "pseudo_patch": [
+            "frontend/src/components/BookList/BookCard、frontend/src/components/common/MobileDrawer、frontend/src/components/BookDetail/BookStructuredIntro: + {article.目标字段 && <span className=\"article-目标字段\">…按类型展示…</span>}"
+          ],
+          "verification_hint": "在移动端设备尺寸的浏览器模拟或真机上，打开书籍图书馆页面，点击任意可交互书籍卡片，检查是否成功弹出半透明遮罩+MobileDrawer容器，且容器内正确嵌入并结构化展示当前选中书籍的简介数据；点击遮罩区域外（含卡片等原页面元素）无关闭效果，点击半透明遮罩区域成功关闭抽屉并返回原页面滚动位置",
+          "risks": [
+            "真改前端展示组件，需确保前端构建/lint 不破坏"
+          ]
+        }
+      }
+    ],
+    "code_change_summary": "在 frontend/src/components/BookList/BookCard、frontend/src/components/common/MobileDrawer、frontend/src/components/BookDetail/BookStructuredIntro 按字段类型条件渲染 目标字段（详情页 + 列表卡片），无值时不渲染空节点",
+    "pseudo_patch": [
+      "frontend/src/components/BookList/BookCard、frontend/src/components/common/MobileDrawer、frontend/src/components/BookDetail/BookStructuredIntro: + {article.目标字段 && <span className=\"article-目标字段\">…按类型展示…</span>}"
+    ],
+    "verification_hint": "在移动端设备尺寸的浏览器模拟或真机上，打开书籍图书馆页面，点击任意可交互书籍卡片，检查是否成功弹出半透明遮罩+MobileDrawer容器，且容器内正确嵌入并结构化展示当前选中书籍的简介数据；点击遮罩区域外（含卡片等原页面元素）无关闭效果，点击半透明遮罩区域成功关闭抽屉并返回原页面滚动位置",
+    "skill_risks": [
+      "真改前端展示组件，需确保前端构建/lint 不破坏"
+    ],
+    "skill_execution_status": "warning",
+    "skill_gate_result": "warning",
+    "real_change": false
+  },
+  "dynamic_test": {
+    "test_scenarios": [
+      {
+        "type": "正常路径",
+        "case": "填写合法值后：在移动端设备的书籍图书馆页面点击任意单本可触发的书籍卡片，均能成功展示结构化简介抽屉页"
+      },
+      {
+        "type": "边界路径",
+        "case": "目标字段 为空/缺省时不展示空内容"
+      },
+      {
+        "type": "反模式路径",
+        "case": "针对「隐性约束缺失」：非法或缺失输入不致崩溃，降级展示"
+      },
+      {
+        "type": "回归路径",
+        "case": "原有创建/编辑/列表/详情功能不受影响"
+      },
+      {
+        "type": "跨栈一致性",
+        "case": "frontend 各层 目标字段 字段命名与读写一致"
+      }
+    ],
+    "test_results": [
+      {
+        "type": "正常路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "边界路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "反模式路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "回归路径",
+        "status": "mock_pass"
+      },
+      {
+        "type": "跨栈一致性",
+        "status": "mock_pass"
+      }
+    ],
+    "test_gate_result": "warning",
+    "failure_reason": null,
+    "feedback_target": null,
+    "release_readiness": "warning：Mock 通过，真实 lint/test 待执行后转 pass"
+  },
+  "release": {},
+  "evidence": [
+    {
+      "evidence_id": "ev_mq7a62v7o2x6p4",
+      "stage": "intake",
+      "agent": "Intake Agent",
+      "skill": "requirement-typer",
+      "input_summary": "intake 阶段输入",
+      "output_summary": "产出 raw_requirement",
+      "decision_reason": "Mock Agent 产物",
+      "context_used": [
+        "mock:generic"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:38:13.891Z"
+    },
+    {
+      "evidence_id": "ev_mq7a62vccdkfsn",
+      "stage": "intake",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=intake",
+      "output_summary": "gate=pass; gate pass，推进到 clarify",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:38:13.896Z"
+    },
+    {
+      "evidence_id": "ev_mq7a6khd8tsk36",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包)",
+      "skill": "ark-clarify",
+      "input_summary": "clarify 阶段输入",
+      "output_summary": "豆包真实产出，tokens=1037",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:38:36.721Z"
+    },
+    {
+      "evidence_id": "ev_mq7a6khiyjwh5u",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=warning; warning：需人工确认后方可推进",
+      "decision_reason": "准出带风险（反模式/隐性约束未澄清，或真实测试未执行），需人工确认后推进",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:38:36.726Z"
+    },
+    {
+      "evidence_id": "ev_mq7ab5ltey1s4q",
+      "stage": "clarify",
+      "agent": "Clarify Agent (豆包·重判)",
+      "skill": "clarify-interview",
+      "input_summary": "第 2 轮 · 3 条回答",
+      "output_summary": "采访通过，反模式残留 0 项",
+      "decision_reason": "需求侧门控拦截后由 PM 采访补全，答案喂回模型重新判定",
+      "context_used": [
+        "clarification.clarification_questions",
+        "user_answers",
+        "model:ark"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T23:42:10.721Z"
+    },
+    {
+      "evidence_id": "ev_mq7ab5lx6zx8n1",
+      "stage": "clarify",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=clarify",
+      "output_summary": "gate=pass; gate pass，推进到 prd",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": true,
+      "created_at": "2026-06-09T23:42:10.725Z"
+    },
+    {
+      "evidence_id": "ev_mq7abb81ep1dcl",
+      "stage": "prd",
+      "agent": "PRD Agent (豆包)",
+      "skill": "ark-prd",
+      "input_summary": "prd 阶段输入",
+      "output_summary": "豆包真实产出，tokens=687",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:18.001Z"
+    },
+    {
+      "evidence_id": "ev_mq7abb8681u6qn",
+      "stage": "prd",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=prd",
+      "output_summary": "gate=pass; gate pass，推进到 technical_design",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:18.006Z"
+    },
+    {
+      "evidence_id": "ev_mq7abrq7ywdhm0",
+      "stage": "technical_design",
+      "agent": "Architect Agent (豆包)",
+      "skill": "ark-technical_design",
+      "input_summary": "technical_design 阶段输入",
+      "output_summary": "豆包真实产出，tokens=1286",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:39.391Z"
+    },
+    {
+      "evidence_id": "ev_mq7abrqcymkmzt",
+      "stage": "technical_design",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=technical_design",
+      "output_summary": "gate=pass; gate pass，推进到 spec",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:39.396Z"
+    },
+    {
+      "evidence_id": "ev_mq7ac0yionknim",
+      "stage": "spec",
+      "agent": "Spec Agent (豆包)",
+      "skill": "ark-spec",
+      "input_summary": "spec 阶段输入",
+      "output_summary": "豆包真实产出，tokens=902",
+      "decision_reason": "真实模型调用",
+      "context_used": [
+        "model:ark"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:51.354Z"
+    },
+    {
+      "evidence_id": "ev_mq7ac0ymbud68p",
+      "stage": "spec",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=spec",
+      "output_summary": "gate=pass; gate pass，推进到 skill_execution",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:51.358Z"
+    },
+    {
+      "evidence_id": "ev_mq7ac0yy3ieh55",
+      "stage": "skill_execution",
+      "agent": "Skill Runner",
+      "skill": "add-frontend-display",
+      "input_summary": "skill_execution 阶段输入",
+      "output_summary": "命中 1 个 Skill，输出变更说明与伪 patch",
+      "decision_reason": "按 task_type/suggested_skill 命中可注册 Skill",
+      "context_used": [
+        "spec.spec_tasks"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:51.370Z"
+    },
+    {
+      "evidence_id": "ev_mq7ac0z2f5kvbi",
+      "stage": "skill_execution",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=skill_execution",
+      "output_summary": "gate=pass; gate pass，推进到 dynamic_test",
+      "decision_reason": "准出条件已满足",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:51.374Z"
+    },
+    {
+      "evidence_id": "ev_mq7ac0z6hwa9dn",
+      "stage": "dynamic_test",
+      "agent": "Test Agent",
+      "skill": "dynamic-test-scenario-generator",
+      "input_summary": "dynamic_test 阶段输入",
+      "output_summary": "生成 5 类测试场景，准出 warning",
+      "decision_reason": "测试场景由 PRD 验收/反模式/技术影响动态生成",
+      "context_used": [
+        "prd",
+        "skill_execution",
+        "clarification"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:51.378Z"
+    },
+    {
+      "evidence_id": "ev_mq7ac0zbjkxjxz",
+      "stage": "dynamic_test",
+      "agent": "Orchestrator",
+      "skill": "gate-engine",
+      "input_summary": "stage=dynamic_test",
+      "output_summary": "gate=warning; warning：需人工确认后方可推进",
+      "decision_reason": "准出带风险（反模式/隐性约束未澄清，或真实测试未执行），需人工确认后推进",
+      "context_used": [
+        "card state"
+      ],
+      "human_confirmed": false,
+      "created_at": "2026-06-09T23:42:51.383Z"
+    }
+  ],
+  "feedback": [],
+  "version": "0.1",
+  "created_at": "2026-06-09T23:38:13.836Z",
+  "updated_at": "2026-06-09T23:42:51.383Z"
+}
